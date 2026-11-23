@@ -1,0 +1,22 @@
+{
+  "name": "LabLens — family health companion",
+  "short_name": "LabLens",
+  "description": "Understand reports, check symptoms, medicine reminders, vitals and emergency cards. English, हिन्दी, বাংলা.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0d6b61",
+  "lang": "en",
+  "categories": ["health", "medical"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Emergency / आपातकाल / জরুরি", "url": "/emergency" },
+    { "name": "Medicines / दवाइयाँ / ওষুধ", "url": "/medicines" }
+  ]
+}

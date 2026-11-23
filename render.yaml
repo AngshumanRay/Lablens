@@ -1,0 +1,21 @@
+# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens
+services:
+  - type: web
+    name: lablens
+    runtime: docker
+    plan: free # upgrade to "starter" + add a disk at /data to keep shared experiences across restarts
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false # you paste your key in the Render dashboard; it is never stored in the repo
+      - key: LABLENS_MODEL
+        value: claude-sonnet-5-5
+      - key: LABLENS_RATE_LIMIT_PER_HOUR
+        value: "10"
+      - key: LABLENS_MAX_FILE_MB
+        value: "25"
+      - key: NCBI_EMAIL
+        sync: false
+      - key: LABLENS_ADMIN_TOKEN
+        generateValue: true
