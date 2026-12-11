@@ -5,8 +5,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f3ec",
-  "theme_color": "#0d6b61",
+  "background_color": "#ffffff",
+  "theme_color": "#151515",
   "lang": "en",
   "categories": ["health", "medical"],
   "icons": [

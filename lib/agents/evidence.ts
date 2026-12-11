@@ -1,6 +1,6 @@
 import type { EvidenceSource, ResearchTopic, Strength } from "./types";
 
-const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
+const EUTILS = process.env.LABLENS_EUTILS_BASE || "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
 const HIGH_QUALITY = '(practice guideline[pt] OR guideline[pt] OR meta-analysis[pt] OR systematic review[pt] OR randomized controlled trial[pt])';
 
 /**
@@ -46,7 +46,7 @@ async function esearch(term: string, retmax: number): Promise<string[]> {
   return json?.esearchresult?.idlist ?? [];
 }
 
-type Paper = Omit<EvidenceSource, "id" | "topic">;
+
 
 async function efetch(ids: string[]): Promise<Paper[]> {
   const xml = await ncbi("efetch.fcgi", { db: "pubmed", id: ids.join(","), rettype: "abstract", retmode: "xml" });
@@ -90,3 +90,29 @@ const tag = (xml: string, name: string) => {
 };
 const all = (xml: string, name: string) =>
   [...xml.matchAll(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "g"))].map((m) => clean(m[1]));
+
+export type Paper = Omit<EvidenceSource, "id" | "topic">;
+
+/**
+ * Search PubMed for the best available evidence on a question: guidelines, Cochrane and other
+ * systematic reviews, meta-analyses and randomised trials first; falls back to any study.
+ */
+export async function bestPapers(query: string, n = 3, opts: { cochrane?: boolean } = {}): Promise<Paper[]> {
+  const ids = new Set<string>();
+  if (opts.cochrane) for (const id of await esearch(`(${query}) AND "Cochrane Database Syst Rev"[ta]`, 2)) ids.add(id);
+  for (const id of await esearch(`(${query}) AND ${HIGH_QUALITY} AND english[la]`, n + 2)) ids.add(id);
+  if (ids.size < n) for (const id of await esearch(`(${query}) AND english[la]`, n)) ids.add(id);
+  const list = [...ids].slice(0, n + (opts.cochrane ? 2 : 0));
+  return list.length ? efetch(list) : [];
+}
+
+/** Count of high-quality studies on a question; used to show how much research exists. */
+export async function studyCounts(query: string): Promise<{ reviews: number; trials: number }> {
+  const count = async (filter: string) => {
+    const json = JSON.parse(await ncbi("esearch.fcgi", { db: "pubmed", term: `(${query}) AND ${filter}`, retmax: "0", retmode: "json" }));
+    return Number(json?.esearchresult?.count ?? 0);
+  };
+  const reviews = await count("(meta-analysis[pt] OR systematic review[pt])");
+  const trials = await count("randomized controlled trial[pt]");
+  return { reviews, trials };
+}

@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { AnalysisResult } from "../agents/types";
+import type { Answer } from "../agents/ask-types";
 import type { VitalEntry } from "../health/vitals";
 
 export interface Profile {
@@ -39,14 +40,15 @@ export interface Medicine {
 }
 
 export interface DoseLog { id: string; medId: string; profileId: string; date: string; time: string; takenAt: string }
+export interface SavedAnswer { id: string; profileId: string; savedAt: string; answer: Answer }
 export interface Question { id: string; profileId: string; text: string; createdAt: string; done: boolean }
 
-type Stores = { profiles: Profile; reports: SavedReport; meds: Medicine; doses: DoseLog; vitals: VitalEntry; questions: Question };
+type Stores = { profiles: Profile; reports: SavedReport; meds: Medicine; doses: DoseLog; vitals: VitalEntry; questions: Question; answers: SavedAnswer };
 export type StoreName = keyof Stores;
-const STORES: StoreName[] = ["profiles", "reports", "meds", "doses", "vitals", "questions"];
+const STORES: StoreName[] = ["profiles", "reports", "meds", "doses", "vitals", "questions", "answers"];
 
 const DB_NAME = "lablens";
-const DB_VERSION = 1;
+const DB_VERSION = 2; // v2 adds "answers"
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 function open(): Promise<IDBDatabase> {

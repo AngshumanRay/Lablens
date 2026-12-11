@@ -2,6 +2,14 @@
 
 A free, installable web app (PWA) for the whole family. It runs on any phone browser and needs no account.
 
+**The home screen is one question box.** People describe what is going on in their own words (English, Hindi or Bengali) and attach any report. They get one answer:
+- **Urgency first.** Rule-based emergency phrases in all three languages and dangerous lab values can only raise it, never lower it.
+- **"What could it be".** A likelihood chart with ranges. The code caps any single possibility at 95% and always keeps at least 10% for "something not listed".
+- **"What may help".** Supplements, food, lifestyle and medical care, each with a verdict (helps / may help / unclear / doesn't help / avoid) based on PubMed abstracts, plus the strength of the best study type found and counts of reviews and trials.
+- **"Go deeper".** A sheet for any condition or helper with study cards (design, size, result), a summary bar of positive vs neutral results, amounts used in studies, safety and interactions, official guidance (MedlinePlus, NIH Office of Dietary Supplements), ClinicalTrials.gov trials, reviewed patient experiences, and links out to Examine.com, Cochrane, PubMed and MedlinePlus.
+
+**Sources.** PubMed E-utilities, Cochrane reviews via PubMed, ClinicalTrials.gov API v2, the MedlinePlus web service and the NIH ODS fact-sheet API are all public and free. Examine.com's terms limit its content to personal use, so LabLens links to it but never fetches or copies it.
+
 | Feature | What it does | Uses AI? |
 |---|---|---|
 | **Report explainer** | Any lab/scan report, in almost any format, explained in plain language with PubMed evidence, red-flag alerts, trends across reports | Yes (+ rule-based safety) |
@@ -49,11 +57,13 @@ See [`AGENTS.md`](AGENTS.md) for the contracts and invariants of each agent, and
 cp .env.example .env.local      # add your ANTHROPIC_API_KEY
 npm install
 npm run dev                     # http://localhost:3000
-npm test                        # 27 unit tests, no network needed
+npm test                        # 33 unit tests, no network needed
 
-# Offline end-to-end run with a fake Claude (no API cost):
-node tests/mock-anthropic.mjs 4010 &
-ANTHROPIC_BASE_URL=http://127.0.0.1:4010 ANTHROPIC_API_KEY=test npm run dev
+# Offline end-to-end run with stand-ins for Claude and the research APIs (demo data, no cost):
+node tests/mock-services.mjs 4010 &
+ANTHROPIC_BASE_URL=http://127.0.0.1:4010 ANTHROPIC_API_KEY=test \
+LABLENS_EUTILS_BASE=http://127.0.0.1:4010/eutils LABLENS_CTGOV_BASE=http://127.0.0.1:4010 \
+LABLENS_MEDLINEPLUS_BASE=http://127.0.0.1:4010 LABLENS_ODS_BASE=http://127.0.0.1:4010 npm run dev
 ```
 
 ## Publish it

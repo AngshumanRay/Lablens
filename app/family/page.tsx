@@ -17,7 +17,7 @@ export default function Family() {
 
   async function remove(p: Profile) {
     if (!confirm(t("family.delete_confirm", { name: p.name }))) return;
-    for (const s of ["reports", "meds", "doses", "vitals", "questions"] as StoreName[]) {
+    for (const s of ["reports", "meds", "doses", "vitals", "questions", "answers"] as StoreName[]) {
       for (const item of await db.all(s)) if ((item as { profileId?: string }).profileId === p.id) await db.del(s, item.id);
     }
     await db.del("profiles", p.id);
