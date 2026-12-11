@@ -71,7 +71,7 @@ LABLENS_MEDLINEPLUS_BASE=http://127.0.0.1:4010 LABLENS_ODS_BASE=http://127.0.0.1
 ## Publish it
 
 ### Fastest: one click on Render (free tier)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens-bio)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens)
 
 Click the button, sign in to Render, paste your `ANTHROPIC_API_KEY` when asked, and press **Apply**. You get a public `https://lablens-bio.onrender.com` address in a few minutes. Free instances sleep when idle (the first visit after a pause takes ~30 s) and do not keep shared experiences across restarts. Upgrade to a paid instance with a disk at `/data` for a real launch.
 

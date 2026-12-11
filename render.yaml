@@ -1,4 +1,4 @@
-# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens-bio
+# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens
 services:
   - type: web
     name: lablens-bio
