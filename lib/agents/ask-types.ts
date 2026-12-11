@@ -1,6 +1,7 @@
 import type { EvidenceSource, Finding, RedFlag, Strength } from "./types";
 import type { Trial } from "../sources/trials";
 import type { OfficialSummary } from "../sources/official";
+import type { DrugLabel } from "../sources/fda";
 
 export type Urgency = "emergency" | "today" | "soon" | "routine" | "self_care";
 export const URGENCY_ORDER: Urgency[] = ["self_care", "routine", "soon", "today", "emergency"];
@@ -16,7 +17,7 @@ export interface Possibility {
 }
 
 export type Verdict = "helps" | "may_help" | "unclear" | "doesnt_help" | "avoid";
-export type HelperKind = "supplement" | "lifestyle" | "food" | "medical";
+export type HelperKind = "supplement" | "medicine" | "lifestyle" | "food" | "medical";
 
 export interface Helper {
   name: string;
@@ -59,7 +60,7 @@ export interface StudyCard { source_id: string; finding: string; design: string;
 
 export interface DeepDive {
   topic: string;
-  kind: "condition" | "helper";
+  kind: "condition" | "helper" | "drug";
   overview: string;
   key_points: string[];
   studies: StudyCard[];
@@ -76,6 +77,7 @@ export interface DeepDive {
   sources: EvidenceSource[];
   trials: Trial[];
   official: OfficialSummary[];
+  label: DrugLabel | null;
   experiences: { id: string; story: string; what_tried: string; outcome: string; age_band: string }[];
   links: { label: string; url: string }[];
   warnings: string[];

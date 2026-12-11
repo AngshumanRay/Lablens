@@ -44,7 +44,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="site-header">
-        <Link href="/" className="brand" aria-label="LabLens"><Mark /> <span>LabLens</span></Link>
+        <Link href="/" className="brand" aria-label="LabLens Bio"><Mark /> <span>LabLens <b className="bio">Bio</b></span><small className="tagline">{t("brand.tagline")}</small></Link>
         <div className="header-right">
           <LangSwitcher />
           <Link href="/emergency" className="sos-link">{t("nav.emergency")}</Link>

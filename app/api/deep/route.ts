@@ -17,7 +17,7 @@ export async function POST(req: Request): Promise<Response> {
   try {
     const result = await deepDive({
       topic,
-      kind: b.kind === "helper" ? "helper" : "condition",
+      kind: b.kind === "helper" ? "helper" : b.kind === "drug" ? "drug" : "condition",
       context: String(b.context ?? "").slice(0, 160),
       lang: isLang(b.lang) ? b.lang : "en",
     });

@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { Key } from "@/lib/i18n/dict";
 import ExperienceForm from "./ExperienceForm";
 
-export interface DeepTarget { topic: string; label: string; kind: "condition" | "helper"; context: string }
+export interface DeepTarget { topic: string; label: string; kind: "condition" | "helper" | "drug"; context: string }
 
 /** Full-screen sheet with everything known about one condition or one helper. */
 export default function DeepSheet({ target, onClose }: { target: DeepTarget; onClose: () => void }) {
@@ -40,7 +40,7 @@ export default function DeepSheet({ target, onClose }: { target: DeepTarget; onC
       <div className="sheet" role="dialog" aria-modal="true" aria-label={target.label} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <div>
-            <span className="muted small">{t(target.kind === "helper" ? "deep.kind_helper" : "deep.kind_condition")}</span>
+            <span className="muted small">{t(target.kind === "condition" ? "deep.kind_condition" : target.kind === "drug" ? "deep.kind_drug" : "deep.kind_helper")}</span>
             <h2>{target.label}</h2>
           </div>
           <button ref={closeBtn} className="x" onClick={onClose} aria-label={t("deep.close")}>×</button>
@@ -90,6 +90,20 @@ export default function DeepSheet({ target, onClose }: { target: DeepTarget; onC
                 <h3>{t("deep.official")}</h3>
                 <p>{data.official_plain}</p>
                 <p className="small">{data.official.map((o) => <a key={o.url} href={o.url} target="_blank" rel="noopener noreferrer">{o.source}: {o.title}</a>).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])}</p>
+              </section>
+            )}
+
+            {data.label && data.label.sections.length > 0 && (
+              <section className="fda">
+                <h3>{t("deep.fda")}</h3>
+                <p className="small muted" lang="en">{[data.label.brand, data.label.generic].filter(Boolean).join(" · ")}</p>
+                {data.label.sections.map((sec) => (
+                  <details key={sec.key} open={sec.key === "boxed_warning"} className={sec.key === "boxed_warning" ? "boxed" : ""}>
+                    <summary>{t(`deep.fda.${sec.key}` as Key)}</summary>
+                    <p className="small" lang="en">{sec.text}</p>
+                  </details>
+                ))}
+                <p className="small"><a href={data.label.url} target="_blank" rel="noopener noreferrer">{t("deep.fda_full")} ↗</a> · <span className="muted">{t("deep.fda_note")}</span></p>
               </section>
             )}
 

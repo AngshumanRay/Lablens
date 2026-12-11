@@ -9,7 +9,7 @@ import type { Key } from "@/lib/i18n/dict";
 import AnswerView from "@/components/AnswerView";
 
 const STAGES = ["read", "think", "research", "write"] as const;
-const EXAMPLES: Key[] = ["ask.ex1", "ask.ex2", "ask.ex3"];
+const EXAMPLES: Key[] = ["ask.ex1", "ask.ex4", "ask.ex3", "ask.ex2"];
 const BASIC_KEY = "lablens_basic";
 
 type Phase = { kind: "idle" } | { kind: "running"; stage: string } | { kind: "done"; answer: Answer } | { kind: "error"; code: string };

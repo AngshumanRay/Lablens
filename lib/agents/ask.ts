@@ -39,10 +39,10 @@ const assessSchema = S.obj({
   helpers: S.arr(S.obj({
     name: S.str("in the output language, with the English name in brackets if different"),
     name_en: S.str(),
-    kind: S.enum(["supplement", "lifestyle", "food", "medical"]),
+    kind: S.enum(["supplement", "medicine", "lifestyle", "food", "medical"], "medicine = a specific named drug (the person asked about it or takes it); medical = a treatment only a doctor can give"),
     for_what: S.str("which problem it addresses"),
     pubmed_query: S.str("PubMed query for its effect on that problem, e.g. '(\"Vitamin D\"[Mesh]) AND fatigue'"),
-  }), "3-6 things that may help: supplements the person asked about or that research has tested, lifestyle and food changes, and 'see a doctor for X treatment' items. Include supplements that research says do NOT work if people commonly try them."),
+  }), "3-6 things that may help: supplements and medicines the person asked about or that research has tested, lifestyle and food changes, and 'see a doctor for X treatment' items. Include supplements that research says do NOT work if people commonly try them. If the person simply asks about a medicine or supplement, make it the first helper."),
   next_steps: S.arr(S.str(), "3-5 concrete next steps in order"),
   ask_doctor: S.arr(S.str(), "3-6 questions to ask a doctor"),
   clarify: S.arr(S.str(), "0-4 questions whose answers would change the estimates most"),

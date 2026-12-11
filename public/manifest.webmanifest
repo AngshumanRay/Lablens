@@ -1,7 +1,7 @@
 {
-  "name": "LabLens — family health companion",
-  "short_name": "LabLens",
-  "description": "Understand reports, check symptoms, medicine reminders, vitals and emergency cards. English, हिन्दी, বাংলা.",
+  "name": "LabLens Bio — your 24/7 health guide",
+  "short_name": "LabLens Bio",
+  "description": "Research-backed answers about symptoms, reports, medicines and supplements. English, हिन्दी, বাংলা.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -44,14 +44,18 @@ export function parseOds(xml: string, resource: string): OfficialSummary | null 
 }
 
 /** Outbound "read more" links. Examine.com is linked, never fetched: its terms limit use to personal use. */
-export function readMoreLinks(topic: string, kind: "condition" | "helper") {
+export function readMoreLinks(topic: string, kind: "condition" | "helper" | "drug") {
   const q = encodeURIComponent(topic);
   const links = [
     { label: "PubMed", url: `https://pubmed.ncbi.nlm.nih.gov/?term=${q}&filter=pubt.meta-analysis&filter=pubt.systematicreview` },
     { label: "Cochrane Library", url: `https://www.cochranelibrary.com/search?q=${q}` },
-    { label: "ClinicalTrials.gov", url: `https://clinicaltrials.gov/search?${kind === "helper" ? "intr" : "cond"}=${q}` },
+    { label: "ClinicalTrials.gov", url: `https://clinicaltrials.gov/search?${kind === "condition" ? "cond" : "intr"}=${q}` },
     { label: "MedlinePlus", url: `https://medlineplus.gov/search/?query=${q}` },
   ];
+  if (kind === "drug") {
+    links.unshift({ label: "DailyMed (FDA label)", url: `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}` });
+    links.push({ label: "MedlinePlus drug information", url: `https://medlineplus.gov/druginformation.html` });
+  }
   if (kind === "helper") {
     links.unshift({ label: "Examine.com", url: `https://examine.com/search/?q=${q}` });
     links.push({ label: "NIH Office of Dietary Supplements", url: `https://ods.od.nih.gov/search.aspx?q=${q}` });

@@ -6,11 +6,11 @@ import { I18nProvider } from "@/lib/i18n/provider";
 import { HTML_LANG, LANG_COOKIE, isLang } from "@/lib/i18n/langs";
 
 export const metadata: Metadata = {
-  title: "LabLens — understand your health",
-  description: "Understand medical reports, check symptoms, track medicines and vitals, and keep an emergency card for your whole family. In English, हिन्दी and বাংলা.",
+  title: "LabLens Bio — your 24/7 health guide",
+  description: "Describe a health problem or upload any report and get a clear, research-backed answer: what it could be, what may help, and everything about any medicine or supplement. Free, in English, हिन्दी and বাংলা.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon-192.png" },
-  appleWebApp: { capable: true, title: "LabLens", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "LabLens Bio", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1, viewportFit: "cover" };

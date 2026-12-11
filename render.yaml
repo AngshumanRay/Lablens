@@ -1,7 +1,7 @@
-# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens
+# One-click deploy on Render: https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens-bio
 services:
   - type: web
-    name: lablens
+    name: lablens-bio
     runtime: docker
     plan: free # upgrade to "starter" + add a disk at /data to keep shared experiences across restarts
     healthCheckPath: /api/health

@@ -408,3 +408,22 @@ html:lang(bn) body, html:lang(bn) h1, html:lang(bn) h2, html:lang(bn) h3 { font-
 .links a:hover { border-color: var(--ink); }
 .sheet .card { border-color: var(--line); }
 @media print { .sheet-back, .examples, .ask-box { display: none !important; } }
+
+/* LabLens Bio */
+.brand { flex-wrap: wrap; row-gap: 0; }
+.brand .bio { color: var(--haldi); font-weight: 700; }
+.brand .tagline { flex-basis: 100%; font-size: .72rem; font-weight: 600; color: var(--muted); letter-spacing: 0; margin: -2px 0 0 34px; }
+.fda details { border-top: 1px solid var(--line); padding: 8px 0; }
+.fda summary { cursor: pointer; font-weight: 600; }
+.fda details.boxed { background: var(--act-soft); border-radius: 12px; padding: 8px 12px; border-top: 0; }
+.fda details.boxed summary { color: var(--act); }
+@media (max-width: 440px) {
+  .site-header { padding: 12px 12px; gap: 6px; }
+  .brand { font-size: 1.05rem; gap: 6px; }
+  .brand .mark { width: 22px; height: 22px; }
+  .brand .tagline { margin-left: 28px; font-size: .66rem; }
+  .header-right { gap: 6px; flex: none; }
+  .seg { padding: 2px; }
+  .seg button { min-width: 30px; padding: 4px 6px; font-size: .8rem; }
+  .sos-link { padding: 3px 9px; font-size: .8rem; }
+}

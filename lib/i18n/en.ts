@@ -3,7 +3,7 @@ export const en = {
   "nav.main": "Main", "nav.home": "Home", "nav.reports": "Reports", "nav.symptoms": "Symptoms", "nav.medicines": "Medicines",
   "nav.vitals": "Vitals", "nav.emergency": "SOS", "nav.family": "Family & settings", "nav.visit": "Doctor visit summary",
   "nav.how": "How it works", "nav.privacy": "Privacy",
-  "footer.disclaimer": "LabLens is for education and organising your health information. It is not a diagnosis or a substitute for a doctor. In an emergency call 112 (India) or 999 (Bangladesh).",
+  "footer.disclaimer": "LabLens Bio is for education and organising your health information. It is not a diagnosis or a substitute for a doctor. In an emergency call 112 (India) or 999 (Bangladesh).",
   "footer.short": "for education only, not medical advice",
 
   // common
@@ -132,7 +132,7 @@ export const en = {
   "meds.take": "Mark taken", "meds.take_late": "Taken (late)", "meds.taken": "Taken",
   "meds.adherence": "{pct}% taken in last 7 days", "meds.add_calendar": "Add reminders to phone calendar",
   "meds.calendar_note": "Calendar reminders ring even when this app is closed. Re-export after changing medicines.",
-  "meds.enable_notif": "Allow notifications", "meds.cal_name": "Medicines — {name}", "meds.cal_text": "Time for your medicine (LabLens).",
+  "meds.enable_notif": "Allow notifications", "meds.cal_name": "Medicines — {name}", "meds.cal_text": "Time for your medicine (LabLens Bio).",
   "meds.notif_title": "Time for {name}", "meds.add": "Add a medicine", "meds.edit": "Edit medicine", "meds.list": "Medicine list",
   "meds.until": "until {date}", "meds.stop": "Stopped", "meds.restart": "Restart",
   "meds.stop_note": "Marking a medicine as stopped only changes reminders. Never stop a prescribed medicine without asking your doctor.",
@@ -203,7 +203,7 @@ export const en = {
   "family.backup": "Download backup", "family.restore": "Restore backup", "family.wipe": "Delete everything",
   "family.wipe_confirm": "Delete ALL family data from this device? This cannot be undone.",
   "family.wiped": "All data deleted from this device.", "family.restored": "Restored {n} items.",
-  "family.restore_failed": "This file is not a LabLens backup.",
+  "family.restore_failed": "This file is not a LabLens Bio backup.",
   "family.backup_note": "The backup file contains health information. Keep it private.",
 
   // errors
@@ -216,17 +216,17 @@ export const en = {
   "err.file_too_big": "A file is too large (max 25 MB).", "err.bad_request": "Something was missing. Please check and try again.",
 
   // how it works / privacy
-  "how.title": "How LabLens works", "how.lede": "Separate specialists, each with one job, so everything you read can be traced to your documents or to published research.",
+  "how.title": "How LabLens Bio works", "how.lede": "Separate specialists, each with one job, so everything you read can be traced to your documents or to published research.",
   "how.s1": "Reads anything", "how.s1_t": "PDFs, phone photos, scans, Word, Excel, emails, ZIP files and hospital formats (HL7, FHIR, C-CDA, DICOM).",
   "how.s2": "Finds every result", "how.s2_t": "An extraction agent lists each test, value, range and date, in any language, without copying names or ID numbers.",
   "how.s3": "Safety check first", "how.s3_t": "Fixed medical rules — not AI — flag dangerous values and emergency symptoms. These warnings can never be softened.",
   "how.s4": "Finds the research", "how.s4_t": "An evidence agent searches PubMed for guidelines, meta-analyses and trials and grades them strong, moderate or limited.",
   "how.s5": "Writes, then fact-checks", "how.s5_t": "A writer agent explains in your language. A separate critic agent checks every number and citation; code removes any citation that is not a real paper.",
   "how.s6": "Keeps it on your phone", "how.s6_t": "Your family's reports, medicines and readings are saved only on this device. No account needed.",
-  "how.never": "What LabLens never does", "how.never_t": "Diagnose, prescribe, give doses, or tell you to stop a treatment. It helps you understand and have a better conversation with your doctor.",
-  "priv.title": "Privacy", "priv.lede": "Your health data is yours. LabLens keeps as little of it as possible.",
+  "how.never": "What LabLens Bio never does", "how.never_t": "Diagnose, prescribe, give doses, or tell you to stop a treatment. It helps you understand and have a better conversation with your doctor.",
+  "priv.title": "Privacy", "priv.lede": "Your health data is yours. LabLens Bio keeps as little of it as possible.",
   "priv.p1": "Your family profiles, saved reports, medicines and readings are stored only in this browser on this device. There is no account and no copy on our server.",
-  "priv.p2": "When you ask for an explanation, the file or text is sent to the AI service (Anthropic's Claude API) to create it, and is not saved by LabLens. Under Anthropic's commercial terms, API data is not used to train models.",
+  "priv.p2": "When you ask for an explanation, the file or text is sent to the AI service (Anthropic's Claude API) to create it, and is not saved by LabLens Bio. Under Anthropic's commercial terms, API data is not used to train models.",
   "priv.p3": "To find research, only short medical topic phrases (for example \"iron deficiency treatment\") are sent to PubMed, ClinicalTrials.gov, MedlinePlus and the NIH Office of Dietary Supplements. No personal details. Examine.com and other sites are only linked, never copied.",
   "priv.p4": "Shared experiences are optional. Names, phone numbers, emails and ID numbers are removed automatically, and nothing is shown to others until reviewed.",
   "priv.p5": "You can delete everything at any time from Family & settings. Clearing your browser data also deletes it — download a backup first.",
@@ -281,7 +281,7 @@ export const en = {
   "ask.refine": "Make the answer sharper",
   "ask.update": "Update my answer",
   "ask.understood": "What we understood from you",
-  "ask.disclaimer": "LabLens explains and estimates; it does not diagnose. If you feel very unwell or something feels wrong, see a doctor whatever this page says.",
+  "ask.disclaimer": "LabLens Bio explains and estimates; it does not diagnose. If you feel very unwell or something feels wrong, see a doctor whatever this page says.",
   "deep.kind_helper": "Everything on",
   "deep.kind_condition": "About",
   "deep.close": "Close",
@@ -315,4 +315,20 @@ export const en = {
   "deep.r.mixed": "mixed",
   "deep.r.neutral": "no clear effect",
   "deep.r.negative": "found harm or no benefit",
+
+  // LabLens Bio: medicines
+  "brand.tagline": "Your 24/7 health guide",
+  "ask.kind.medicine": "medicine",
+  "deep.kind_drug": "Medicine",
+  "deep.fda": "Official drug label (US FDA)",
+  "deep.fda_full": "Full label on DailyMed",
+  "deep.fda_note": "US label: brands sold in India and Bangladesh may differ, the ingredient is the same.",
+  "deep.fda.boxed_warning": "Most serious warning",
+  "deep.fda.indications": "What it is approved for",
+  "deep.fda.contraindications": "Who must not take it",
+  "deep.fda.warnings": "Warnings and precautions",
+  "deep.fda.interactions": "Interactions with other medicines",
+  "deep.fda.side_effects": "Side effects",
+  "deep.fda.pregnancy": "Pregnancy and breastfeeding",
+  "ask.ex4": "What is Telma 40 used for, and what should I avoid with it?",
 } as const;

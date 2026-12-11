@@ -1,4 +1,4 @@
-# LabLens: family health companion (English · हिन्दी · বাংলা)
+# LabLens Bio: your 24/7 health guide (English · हिन्दी · বাংলা)
 
 A free, installable web app (PWA) for the whole family. It runs on any phone browser and needs no account.
 
@@ -8,7 +8,9 @@ A free, installable web app (PWA) for the whole family. It runs on any phone bro
 - **"What may help".** Supplements, food, lifestyle and medical care, each with a verdict (helps / may help / unclear / doesn't help / avoid) based on PubMed abstracts, plus the strength of the best study type found and counts of reviews and trials.
 - **"Go deeper".** A sheet for any condition or helper with study cards (design, size, result), a summary bar of positive vs neutral results, amounts used in studies, safety and interactions, official guidance (MedlinePlus, NIH Office of Dietary Supplements), ClinicalTrials.gov trials, reviewed patient experiences, and links out to Examine.com, Cochrane, PubMed and MedlinePlus.
 
-**Sources.** PubMed E-utilities, Cochrane reviews via PubMed, ClinicalTrials.gov API v2, the MedlinePlus web service and the NIH ODS fact-sheet API are all public and free. Examine.com's terms limit its content to personal use, so LabLens links to it but never fetches or copies it.
+**Medicines.** Ask about any drug and the deep dive adds the official US FDA label (openFDA): what it is approved for, who must not take it, warnings, interactions and side effects, with a link to the full label on DailyMed. Prescription doses are never given.
+
+**Sources.** openFDA drug labels, PubMed E-utilities, Cochrane reviews via PubMed, ClinicalTrials.gov API v2, the MedlinePlus web service and the NIH ODS fact-sheet API are all public and free. Examine.com's terms limit its content to personal use, so LabLens links to it but never fetches or copies it.
 
 | Feature | What it does | Uses AI? |
 |---|---|---|
@@ -69,9 +71,9 @@ LABLENS_MEDLINEPLUS_BASE=http://127.0.0.1:4010 LABLENS_ODS_BASE=http://127.0.0.1
 ## Publish it
 
 ### Fastest: one click on Render (free tier)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/AngshumanRay/lablens-bio)
 
-Click the button, sign in to Render, paste your `ANTHROPIC_API_KEY` when asked, and press **Apply**. You get a public `https://lablens-xxxx.onrender.com` address in a few minutes. Free instances sleep when idle (the first visit after a pause takes ~30 s) and do not keep shared experiences across restarts. Upgrade to a paid instance with a disk at `/data` for a real launch.
+Click the button, sign in to Render, paste your `ANTHROPIC_API_KEY` when asked, and press **Apply**. You get a public `https://lablens-bio.onrender.com` address in a few minutes. Free instances sleep when idle (the first visit after a pause takes ~30 s) and do not keep shared experiences across restarts. Upgrade to a paid instance with a disk at `/data` for a real launch.
 
 
 ### Option A: Docker (recommended: any VPS, Railway, Render, Fly.io, Google Cloud Run, AWS)

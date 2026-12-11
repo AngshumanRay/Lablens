@@ -127,6 +127,7 @@ function research(url, res) {
     { protocolSection: { identificationModule: { nctId: "NCT00000002", briefTitle: "Demo trial: iron and fatigue in non-anaemic women" }, statusModule: { overallStatus: "COMPLETED" }, designModule: { phases: ["PHASE3"], enrollmentInfo: { count: 198 } } }, hasResults: true },
   ] });
   if (u.pathname === "/ws/query") return send(res, "text/xml", `<nlmSearchResult><list><document url="https://medlineplus.gov/irondeficiencyanemia.html"><content name="title">Iron deficiency anemia (demo)</content><content name="FullSummary">&lt;p&gt;Demo summary of anaemia from iron deficiency.&lt;/p&gt;</content></document></list></nlmSearchResult>`);
+  if (u.pathname === "/drug/label.json") return send(res, "application/json", { results: [{ set_id: "demo-set", openfda: { brand_name: ["DEMO BRAND"], generic_name: ["TELMISARTAN"] }, boxed_warning: ["Demo: fetal toxicity warning."], indications_and_usage: ["Demo: treatment of high blood pressure."], drug_interactions: ["Demo: lithium levels may rise."] }] });
   if (u.pathname === "/api/") return send(res, "text/xml", `<Factsheet><Title>Iron (demo)</Title><Content><![CDATA[<p>Demo NIH fact sheet text about iron, long enough to be used as an official summary in the offline demo.</p>]]></Content></Factsheet>`);
   return false;
 }

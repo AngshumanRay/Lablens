@@ -70,3 +70,18 @@ test("Examine.com is linked for supplements, never fetched", () => {
   assert.equal(links[0].url, "https://examine.com/search/?q=ashwagandha");
   assert.ok(!readMoreLinks("anemia", "condition").some((l) => l.label === "Examine.com"));
 });
+
+test("openFDA drug label parsing keeps safety sections and links to DailyMed", async () => {
+  const { parseFdaLabel } = await import("../lib/sources/fda");
+  const label = parseFdaLabel({ results: [{
+    set_id: "abc-123",
+    openfda: { brand_name: ["MICARDIS"], generic_name: ["TELMISARTAN"] },
+    boxed_warning: ["WARNING: FETAL TOXICITY. When pregnancy is detected, discontinue as soon as possible."],
+    indications_and_usage: ["Telmisartan is indicated for the treatment of hypertension."],
+    drug_interactions: ["Lithium: increases in serum lithium concentrations."],
+  }] });
+  assert.equal(label?.brand, "MICARDIS");
+  assert.deepEqual(label?.sections.map((s) => s.key), ["boxed_warning", "indications", "interactions"]);
+  assert.equal(label?.url, "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=abc-123");
+  assert.equal(parseFdaLabel({ results: [] }), null);
+});

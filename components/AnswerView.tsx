@@ -67,7 +67,7 @@ export default function AnswerView({ answer: a, onNew, onRefine }: { answer: Ans
         <section className="block">
           <h2>{t("ask.help_title")}</h2>
           <ul className="helpers">
-            {a.helpers.map((h) => <HelperRow key={h.name_en} h={h} cites={h.source_ids.map((id) => sources.get(id)).filter((s) => s !== undefined)} onOpen={() => setDeep({ topic: h.name_en, label: h.name, kind: "helper", context: h.for_what })} />)}
+            {a.helpers.map((h) => <HelperRow key={h.name_en} h={h} cites={h.source_ids.map((id) => sources.get(id)).filter((s) => s !== undefined)} onOpen={() => setDeep({ topic: h.name_en, label: h.name, kind: h.kind === "medicine" ? "drug" : "helper", context: h.for_what })} />)}
           </ul>
           <p className="muted small">{t("ask.help_note")}</p>
         </section>
