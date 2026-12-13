@@ -24,6 +24,9 @@ export default function Ask() {
   const [sex, setSex] = useState("");
   const [pregnant, setPregnant] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [missing, setMissing] = useState(false);
+  const ageRef = useRef<HTMLInputElement>(null);
+  const sexRef = useRef<HTMLSelectElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
@@ -136,7 +139,19 @@ export default function Ask() {
 
       <form
         className={`ask-box${files.length ? " has-files" : ""}`}
-        onSubmit={(e) => { e.preventDefault(); if (canAsk) run(text); }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!canAsk) return;
+          const a = parseInt(age, 10);
+          if (age === "" || !(a >= 0 && a < 120) || !sex) {
+            setMissing(true);
+            setPhase({ kind: "error", code: "need_basics" });
+            (age === "" ? ageRef.current : sexRef.current)?.focus();
+            return;
+          }
+          setMissing(false);
+          run(text);
+        }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
       >
@@ -155,9 +170,9 @@ export default function Ask() {
             {t("ask.attach")}
           </button>
           <input ref={fileInput} type="file" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-          <span className="ask-who">
-            <input aria-label={t("ask.age")} inputMode="numeric" placeholder={t("ask.age")} value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} />
-            <select aria-label={t("profile.sex")} value={sex} onChange={(e) => setSex(e.target.value)}>
+          <span className={`ask-who${missing ? " need" : ""}`}>
+            <input ref={ageRef} aria-required="true" aria-label={t("ask.age")} inputMode="numeric" placeholder={t("ask.age")} value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 3))} />
+            <select ref={sexRef} aria-required="true" aria-label={t("profile.sex")} value={sex} onChange={(e) => setSex(e.target.value)}>
               <option value="">{t("profile.sex")}</option>
               <option value="female">{t("sex.female")}</option>
               <option value="male">{t("sex.male")}</option>

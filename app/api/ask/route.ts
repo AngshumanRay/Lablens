@@ -23,6 +23,8 @@ export async function POST(req: Request): Promise<Response> {
   const lang = isLang(form.get("lang")) ? (form.get("lang") as "en") : "en";
   const ageNum = parseInt(String(form.get("age") ?? ""), 10);
   const list = (k: string) => String(form.get(k) ?? "").split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  const sexRaw = String(form.get("sex") ?? "").trim();
+  if (!Number.isFinite(ageNum) || ageNum < 0 || ageNum >= 120 || !["female", "male", "other"].includes(sexRaw)) return jsonError("need_basics", 400);
   const profile = {
     age: Number.isFinite(ageNum) && ageNum >= 0 && ageNum < 120 ? ageNum : null,
     sex: String(form.get("sex") ?? "").slice(0, 20),

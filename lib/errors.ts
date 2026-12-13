@@ -1,7 +1,7 @@
 /** Errors carry an i18n key so the browser can show them in the user's language. */
 export type ErrorCode =
   | "no_key" | "busy" | "rate" | "too_large" | "no_results" | "unreadable" | "generic"
-  | "too_many" | "consent" | "no_files" | "file_too_big" | "bad_request";
+  | "too_many" | "consent" | "no_files" | "file_too_big" | "bad_request" | "need_basics";
 
 export class CodedError extends Error {
   constructor(public code: ErrorCode, message?: string) { super(message ?? code); }
