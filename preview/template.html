@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabLens Bio Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<style>
+/* VOICE  calm, plain, trustworthy — a health guide for people with no medical training
+   IDEA   one question box, like asking a knowledgeable friend; the answer reads like a clear clinic note
+   PICTURE the likelihood chart: bars with ranges, the top one marked in turmeric
+   COLOUR white page, near-black ink, haldi (turmeric) #e9a800 accent, red only for urgency
+   TYPE   Hind + Hind Siliguri: one family drawn for Latin, Devanagari and Bengali
+   LAYOUT single 760px column; on phones the same column, controls wrap under the box */
+:root{color-scheme:light;--bg:#fff;--ink:#151515;--muted:#5f5f5f;--line:#e9e6df;--soft:#f6f4ef;--haldi:#e9a800;--haldi-soft:#fff4d4;--ok:#23774a;--ok-soft:#e7f3ec;--watch:#a35f00;--act:#c4261d;--act-soft:#fdecea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.6 "Hind","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:lang(bn) body,html[lang=bn] body{font-family:"Hind Siliguri","Hind",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--haldi);outline-offset:2px}
+a{color:inherit}
+h1,h2,h3{line-height:1.15;letter-spacing:-.015em;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:760px;margin:0 auto;padding:14px 18px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.2rem;flex-wrap:wrap;row-gap:0}
+.brand b{color:var(--haldi)}
+.brand small{flex-basis:100%;font-size:.72rem;color:var(--muted);font-weight:600;margin:-2px 0 0 34px}
+.right{display:flex;gap:8px;align-items:center;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;min-width:34px;min-height:32px;padding:4px 8px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.sos{color:var(--act);font-weight:700;border:1.5px solid currentColor;border-radius:999px;padding:4px 12px;font-size:.9rem;background:none;cursor:pointer}
+.note{background:var(--haldi-soft);border-radius:12px;padding:8px 14px;font-size:.88rem;margin:4px 0 0}
+.muted{color:var(--muted)}.small{font-size:.88rem}
+.title{font-size:clamp(2.1rem,7vw,3.3rem);margin:28px 0 8px;line-height:1.05}
+.sub{color:var(--muted);font-size:1.06rem;margin:0 0 22px;max-width:34em}
+.box{border:1.5px solid var(--ink);border-radius:22px;padding:6px 6px 8px;box-shadow:6px 6px 0 var(--haldi);background:#fff}
+.box textarea{width:100%;border:0;outline:0;resize:vertical;min-height:120px;padding:14px 14px 6px;background:transparent;font-size:1.06rem}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 6px 0}
+.attach{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--soft);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:600;min-height:44px}
+.who{display:inline-flex;gap:6px;margin-left:auto}
+.who input,.who select{border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:16px;background:#fff;min-height:44px}
+.who input{width:72px}
+.who.need input:placeholder-shown,.who.need select:has(option[value=""]:checked){border:2px solid var(--act);background:var(--act-soft)}
+.go{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:700;cursor:pointer;min-height:44px}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.preg{display:flex;gap:8px;align-items:center;padding:8px 12px 2px;font-size:.95rem}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 6px;margin:0}
+.chips li{background:var(--haldi-soft);border-radius:999px;padding:4px 6px 4px 12px;font-size:.88rem;display:inline-flex;gap:4px;align-items:center;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chips button{border:0;background:none;cursor:pointer;font-size:1.1rem;line-height:1}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.ex button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:.95rem;text-align:left}
+.ex button:hover{border-color:var(--ink)}
+.alert{border-radius:14px;padding:12px 16px;margin:14px 0;background:var(--act-soft);color:var(--ink)}
+.warn{background:var(--haldi-soft)}
+@media(max-width:560px){.who{margin-left:0;flex:1 1 100%;order:-1}.who select{flex:1}.bar .attach,.bar .go{flex:1;justify-content:center}}
+@media(max-width:440px){.top{padding:12px}.brand{font-size:1.05rem}.brand small{margin-left:28px;font-size:.66rem}.seg button{min-width:30px;padding:4px 6px;font-size:.8rem}.sos{padding:3px 9px;font-size:.8rem}}
+/* waiting */
+.dots{display:flex;gap:8px;margin:44px 0 16px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--haldi);animation:bob 1s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,100%{transform:none;opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots span,.sheet{animation:none}}
+/* answer */
+.back{border:0;background:none;color:var(--muted);cursor:pointer;padding:12px 0 6px;font-size:.95rem}
+.urge{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:14px 18px;margin:6px 0 12px;color:#fff}
+.urge strong{font-size:1.15rem}
+.u-emergency{background:var(--act)}.u-today{background:#b44c00}.u-soon{background:var(--watch)}
+.calls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.calls span{background:#fff;color:var(--act);border-radius:999px;padding:4px 12px;font-weight:700}
+.head{font-size:clamp(1.55rem,5vw,2.2rem);margin:8px 0 10px}
+.sum{font-size:1.1rem;margin:0}
+.block{margin-top:32px}
+.block h2{font-size:1.3rem;margin-bottom:4px}
+.lk{display:grid;gap:6px;margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) 74px;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:var(--ink)}
+.row.top{border-color:var(--ink);box-shadow:4px 4px 0 var(--haldi)}
+.row.other{cursor:default;background:var(--soft);border-style:dashed}
+.nm{font-weight:600;line-height:1.3}
+.trk{position:relative;height:14px;background:var(--soft);border-radius:7px;overflow:hidden}
+.rng{position:absolute;top:0;bottom:0;background:var(--haldi-soft);border-left:2px solid var(--haldi);border-right:2px solid var(--haldi)}
+.mid{position:absolute;left:0;top:3px;bottom:3px;background:var(--ink);border-radius:0 5px 5px 0}
+.row.top .mid{background:var(--haldi)}.row.other .mid{background:#b9b5ac}
+.val{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 64px}.trk{grid-column:1/-1;grid-row:2}}
+details.why,details.und{margin-top:12px;background:var(--soft);border-radius:14px;padding:10px 16px}
+summary{cursor:pointer;font-weight:600}
+.helpers{list-style:none;padding:0;margin:14px 0 8px;display:grid;gap:10px}
+.hl{display:flex;flex-direction:column;gap:6px;width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:left;padding:14px 16px;cursor:pointer}
+.hl:hover{border-color:var(--ink)}
+.ht{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.hn{font-weight:700;font-size:1.05rem}
+.vd{flex:none;font-size:.8rem;font-weight:700;border-radius:999px;padding:3px 10px}
+.v-helps{background:var(--ok-soft);color:var(--ok)}.v-may_help{background:var(--haldi-soft);color:#8a5a00}.v-unclear{background:var(--soft);color:var(--muted)}.v-doesnt_help,.v-avoid{background:var(--act-soft);color:var(--act)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.ev{display:inline-flex;gap:3px}.ev i{width:9px;height:9px;border-radius:50%;background:var(--line);display:block}.ev i.on{background:var(--ink)}
+.caution{font-size:.88rem;color:var(--act)}
+.deeper{font-size:.88rem;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+ol,ul{padding-left:22px}li{margin:5px 0}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:.95rem}
+.field input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+/* sheet */
+.back-drop{position:fixed;inset:0;background:rgba(21,21,21,.45);z-index:50;display:flex;justify-content:center;align-items:flex-end}
+.sheet{background:#fff;width:min(760px,100%);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:0 20px 32px;animation:up .22s ease-out}
+@media(min-width:800px){.back-drop{align-items:center}.sheet{border-radius:24px;max-height:88vh}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 0 12px;border-bottom:1px solid var(--line);z-index:1}
+.sh h2{font-size:1.45rem}
+.x{border:1px solid var(--line);background:#fff;border-radius:50%;width:40px;height:40px;font-size:1.4rem;cursor:pointer;flex:none}
+.bl{margin-top:16px;border-radius:16px;padding:12px 16px;background:var(--haldi-soft)}
+.bl.high{background:var(--ok-soft)}.bl.low{background:var(--soft)}
+.bl p{margin:4px 0 0;font-weight:600;font-size:1.05rem}
+.sheet section{margin-top:24px}.sheet h3{font-size:1.08rem;margin-bottom:6px}
+.res{list-style:none;padding:0;margin:8px 0 0}
+.res li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.res .d{width:12px;height:12px;border-radius:50%;margin-top:7px;background:#b9b5ac}
+.r-positive .d{background:var(--ok)}.r-mixed .d{background:var(--haldi)}.r-negative .d{background:var(--act)}
+.safety{background:var(--act-soft);border-radius:16px;padding:12px 16px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:600;font-size:.92rem}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.num{border:1px solid #f2b8b5;border-radius:14px;padding:12px}
+.num b{display:block;font-size:1.5rem;color:var(--act)}
+.hist{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-weight:600;font-size:.88rem;cursor:pointer}
+@media(max-width:560px){.hist span{display:none}.hist{padding:6px 8px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.saved{font-size:.85rem;color:var(--ok);font-weight:600}
+.chat{margin-top:34px;border-top:2px solid var(--ink);padding-top:18px}
+.msgs{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.55}
+.msg.user{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg.alarm{align-self:stretch;max-width:none;background:var(--act);color:#fff;font-weight:600}
+.msg .who-lbl{display:block;font-size:.75rem;font-weight:700;opacity:.7;margin-bottom:2px}
+.composer{display:flex;gap:8px;align-items:flex-end;border:1.5px solid var(--ink);border-radius:18px;padding:6px;box-shadow:4px 4px 0 var(--haldi)}
+.composer .go{flex:none;padding:10px 16px}
+.composer textarea{flex:1;border:0;outline:0;resize:none;min-height:58px;max-height:160px;padding:8px 10px;font-size:16px;background:transparent}
+.copybox{width:100%;min-height:200px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;font:14px/1.5 ui-monospace,Menlo,monospace}
+.hlist{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.hitem{display:flex;gap:10px;align-items:stretch;border:1px solid var(--line);border-radius:16px;background:#fff}
+.hitem:hover{border-color:var(--ink)}
+.hopen{flex:1;text-align:left;border:0;background:none;padding:12px 14px;cursor:pointer}
+.hopen b{display:block;line-height:1.35}
+.hdel{border:0;border-left:1px solid var(--line);background:none;padding:0 14px;cursor:pointer;color:var(--muted);font-size:.85rem}
+.hdel.arm{color:#fff;background:var(--act);border-radius:0 16px 16px 0}
+@media(max-width:400px){.brand small{display:none}.brand span{white-space:nowrap}}
+footer{max-width:760px;margin:0 auto;padding:8px 18px 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5C16 2.5 5 14 5 20.5a11 11 0 0 0 22 0C27 14 16 2.5 16 2.5z" fill="none" stroke="#151515" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 2.5C16 2.5 27 14 27 20.5a11 11 0 0 1-11 11z" fill="#e9a800"/><path d="M8.5 21h4l1.8-3.6 3 7 1.9-3.4h4.3" fill="none" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>LabLens <b>Bio</b></span><small id="tagline"></small>
+  </div>
+  <div class="right">
+    <div class="seg" id="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="hi" lang="hi">हि</button><button data-l="bn" lang="bn">বা</button></div>
+    <button class="hist" id="histBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg><span id="histLbl"></span></button>
+    <button class="sos" id="sosBtn"></button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<footer id="foot"></footer>
+
+<script>
+{
+const DICT = __I18N__;
+const LANG_AI = { en: "English", hi: "Hindi (Devanagari script)", bn: "Bengali (Bangla script)" };
+const LANG_RULE = (l) => `OUTPUT LANGUAGE: ${LANG_AI[l]} ONLY. Write every sentence and every text value in ${LANG_AI[l]}, even if the person wrote in another language or the report is in another language. The only words allowed in another script are medicine and supplement names, lab test abbreviations (e.g. HbA1c, TSH) and units.`;
+// Deterministic check that text is really in the selected language's script.
+function scriptOk(text, l) {
+  const deva = (text.match(/[\u0900-\u0963\u0966-\u097F]/g) || []).length; // "।" and "॥" are shared with Bengali
+  const beng = (text.match(/[\u0980-\u09FF]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  const letters = deva + beng + latin;
+  if (letters < 8) return true;
+  if (l === "en") return deva + beng <= 2;
+  if (l === "hi") return beng === 0 && deva / letters >= 0.4;
+  if (l === "bn") return deva === 0 && beng / letters >= 0.4;
+  return true;
+}
+const ENUM_NOTE = "Do NOT translate these exact values if present: emergency, today, soon, routine, self_care, helps, may_help, unclear, doesnt_help, avoid, strong, moderate, limited, supplement, medicine, lifestyle, food, medical, positive, mixed, neutral, negative, high, medium, low. Keep numbers, keys and medicine names unchanged.";
+async function translateJson(obj, l, signal) {
+  const out = await sample.json(`Translate every human-readable string value in this JSON into ${LANG_AI[l]}. Keep the JSON structure, keys and array lengths exactly the same. ${ENUM_NOTE}\nReturn ONLY the JSON.\n\n${JSON.stringify(obj)}`, { signal, cache: { gcTime: 86400000 } });
+  return out && typeof out === "object" ? out : obj;
+}
+const NUMS = { IN: [["all", "112"], ["ambulance", "108"], ["mother_child", "102"], ["mental", "14416"]], BD: [["all", "999"], ["health_line", "16263"]] };
+const URG = ["self_care", "routine", "soon", "today", "emergency"];
+const EMERGENCY = [
+  /chest (pain|pressure|tightness)|pain in (my |the )?chest|heart attack|सीने में (दर्द|दबाव)|छाती में (दर्द|दबाव)|seene me dard|chhati me dard|বুকে (ব্যথা|চাপ)|বুক ব্যথা/i,
+  /can'?t breathe|cannot breathe|unable to breathe|struggling to breathe|lips? (turning |are )?blue|साँस (नहीं|लेने में बहुत)|सांस (नहीं|लेने में बहुत)|saans nahi|শ্বাস (নিতে পারছি না|নিতে পারছে না|নিতে খুব কষ্ট)|দম বন্ধ/i,
+  /face (is )?droop|slurred speech|sudden(ly)? (weakness|numbness) (in|on) (one|left|right)|stroke|लकवा|चेहरा टेढ़ा|पक्षाघात|মুখ বেঁকে|স্ট্রোক|পক্ষাঘাত/i,
+  /unconscious|not waking|won'?t wake|बेहोश|होश नहीं|অজ্ঞান|জ্ঞান নেই/i,
+  /seizure|convulsi|having fits|दौरा पड़|झटके आ रहे|খিঁচুনি/i,
+  /vomiting blood|coughing (up )?blood|heavy bleeding|won'?t stop bleeding|ख़ून की उल्टी|खून की उल्टी|রক্তবমি|রক্ত বমি|প্রচুর রক্তপাত/i,
+  /suicid|kill myself|end my life|want to die|self[- ]harm|आत्महत्या|मर जाना चाहत|आत्महत्या|আত্মহত্যা|মরে যেতে চাই|নিজেকে শেষ/i,
+  /overdose|swallowed poison|poisoning|snake ?bite|ज़हर (खा|पी)|जहर (खा|पी)|साँप ने काट|সাপে কামড়|বিষ খে/i,
+  /throat (is )?(swelling|closing)|tongue (is )?swelling|गले में सूजन|গলা ফুলে/i,
+];
+
+let lang = "en";
+try { const s = localStorage.getItem("llb_lang"); if (DICT[s]) lang = s; } catch (e) {}
+const t = (k, v) => { let s = (DICT[lang] && DICT[lang][k]) || DICT.en[k] || k; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const app = document.getElementById("app");
+
+const state = { view: "ask", text: "", age: "", sex: "", pregnant: false, files: [], answer: null, error: "", stage: "", turns: [], sessionId: null, created: null, asked: "", answerLang: null };
+let sample = null, limits = null, ctl = null;
+(async () => {
+  try { sample = await (window.claude ? window.claude.use("sample") : null); } catch (e) { sample = null; }
+  if (sample) { try { limits = await sample.limits(); } catch (e) { limits = null; } }
+  render();
+})();
+
+/* ---------- maths that must not depend on the AI ---------- */
+function normalise(items) {
+  const rows = items.filter((x) => x && x.name && isFinite(x.low) && isFinite(x.high)).map((x) => {
+    let lo = Math.max(0, Math.min(95, Math.min(x.low, x.high))), hi = Math.max(0, Math.min(95, Math.max(x.low, x.high)));
+    if (hi - lo < 2) { lo = Math.max(0, lo - 1); hi = Math.min(95, hi + 1); }
+    return { ...x, lo, hi, mid: (lo + hi) / 2 };
+  }).sort((a, b) => b.mid - a.mid).slice(0, 6);
+  const total = rows.reduce((s, r) => s + r.mid, 0), scale = total > 90 ? 90 / total : 1;
+  rows.forEach((r) => { r.lo = Math.round(r.lo * scale); r.hi = Math.round(r.hi * scale); r.mid = Math.round(r.mid * scale); });
+  return { rows, other: Math.round(100 - rows.reduce((s, r) => s + r.mid, 0)) };
+}
+const isEmergencyText = (s) => EMERGENCY.some((re) => re.test(s));
+
+/* ---------- attachments: photos go to Claude as images; PDFs become page images; text is read ---------- */
+async function prepareFiles(files) {
+  const images = [], texts = [], notes = [];
+  const max = (limits && limits.images && limits.images.maxCount) || 0;
+  for (const f of files) {
+    const name = f.name || "file";
+    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { if (images.length < max) images.push(f); else notes.push(t("pv.file_skip", { name })); continue; }
+    if (f.type === "application/pdf" || /\.pdf$/i.test(name)) {
+      try {
+        const lib = window.pdfjsLib;
+        lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+        let txt = "";
+        for (let i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          txt += tc.items.map((it) => it.str).join(" ") + "\n";
+          if (images.length < max && i <= 4) {
+            const vp = page.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
+            c.width = vp.width; c.height = vp.height;
+            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            images.push(await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85)));
+          }
+        }
+        if (txt.trim()) texts.push(`=== ${name} (text layer) ===\n${txt.slice(0, 20000)}`);
+      } catch (e) { notes.push(t("pv.pdf_fail", { name })); }
+      continue;
+    }
+    if (/^text\//.test(f.type) || /\.(csv|tsv|txt|json|xml|hl7|md|html?)$/i.test(name)) { texts.push(`=== ${name} ===\n${(await f.text()).slice(0, 20000)}`); continue; }
+    notes.push(t("pv.file_skip", { name }));
+  }
+  return { images, texts, notes };
+}
+
+/* ---------- prompts ---------- */
+function askPrompt(q, texts, nImages) {
+  return `You are LabLens Bio, a health guide for people with no medical training, mainly in India and Bangladesh. You EXPLAIN and ESTIMATE; you never diagnose, never prescribe, never give prescription drug doses, never tell anyone to stop a prescribed medicine.
+${LANG_RULE(lang)}
+Write simply, for a worried person. Keep medicine and supplement names recognisable (English name in brackets).
+
+Person: age ${state.age || "not given"}, sex ${state.sex || "not given"}${state.pregnant ? ", pregnant" : ""}.
+Their words: ${q || "(no text — explain the attached reports)"}
+${nImages ? `${nImages} attached image(s) of reports/prescriptions/photos follow. Read every value in them.` : ""}
+${texts.join("\n\n")}
+
+Rules:
+- Urgency: when in doubt choose the MORE urgent level. Emergency for chest pain, stroke signs, severe breathlessness, fainting, seizures, heavy bleeding, suicidal thoughts, pregnancy danger signs, very sick infants.
+- Possibilities: 2-6 conditions with ROUGH likelihood ranges (0-85%) for someone like this person; include serious ones that need ruling out. Empty array if they only asked about a medicine, supplement or general question.
+- Helpers: 3-6 items. If they asked about a medicine or supplement, put it first. Include supplements research says do NOT work when people commonly try them. "strength" = the best type of evidence that exists (strong = guidelines / meta-analyses / large trials; moderate = some trials; limited = little or none). Do not cite specific study titles or numbers.
+- Consider common local causes (iron, B12, vitamin D, thyroid, diabetes, dengue, malaria, typhoid, TB, thalassaemia trait).
+
+Reply with ONLY this JSON:
+{"urgency":"emergency|today|soon|routine|self_care","urgency_reason":"","headline":"one calm sentence","summary":"2-4 sentences","understood":["what you took from their words and reports"],
+"possibilities":[{"name":"","name_en":"","low":0,"high":0,"why_for":[""],"why_against":[""],"confirm_with":[""]}],
+"helpers":[{"name":"","name_en":"","kind":"supplement|medicine|lifestyle|food|medical","for_what":"","verdict":"helps|may_help|unclear|doesnt_help|avoid","strength":"strong|moderate|limited","summary":"","caution":""}],
+"next_steps":[""],"ask_doctor":[""],"clarify":["0-3 questions whose answers would change the estimates"]}
+Remember: ${LANG_RULE(lang)}`;
+}
+
+function deepPrompt(item) {
+  const isDrug = item.kind === "medicine", isSupp = item.kind === "supplement";
+  return `You are the research guide of LabLens Bio. Explain "${item.name_en}" (${item.type === "condition" ? "a condition" : isDrug ? "a medicine" : isSupp ? "a supplement" : "a health measure"}${item.for_what ? ", in relation to " + item.for_what : ""}) to a person with no medical training.
+${LANG_RULE(lang)}
+Use your medical knowledge honestly. Do NOT invent study titles, authors, journals or exact numbers; describe the kind of research and what it generally found. Name a landmark trial or guideline only if you are certain it exists.
+${isDrug ? "For a medicine: summarise what official prescribing information (e.g. the FDA label) says — uses, who must not take it, serious warnings, interactions, side effects. Never give doses. Note when Indian/Bangladeshi brand names differ from US ones." : ""}
+${isSupp ? "For a supplement: amounts_in_studies may describe the ranges research has used, stated as facts about studies, not advice." : "amounts_in_studies must be null."}
+Reply with ONLY this JSON:
+{"overview":"3-5 sentences","key_points":[""],"research":[{"what":"what kind of studies and what they found","result":"positive|mixed|neutral|negative"}],"amounts_in_studies":null,"official":"what official sources (FDA label, NIH, WHO, national guidelines) say","safety":[""],"avoid_if":[""],"interactions":[""],"bottom_line":"","confidence":"high|medium|low","open_questions":[""]}
+Remember: ${LANG_RULE(lang)}`;
+}
+
+/* ---------- keep an answer in the selected language ---------- */
+function answerBundle(a, turns) {
+  return {
+    headline: a.headline || "", summary: a.summary || "", urgency_reason: a.urgency_reason || "",
+    understood: a.understood || [], next_steps: a.next_steps || [], ask_doctor: a.ask_doctor || [], clarify: a.clarify || [],
+    possibilities: (a.lk ? a.lk.rows : []).map((p) => ({ name: p.name || "", why_for: p.why_for || [], why_against: p.why_against || [], confirm_with: p.confirm_with || [] })),
+    helpers: (a.helpers || []).map((h) => ({ name: h.name || "", for_what: h.for_what || "", summary: h.summary || "", caution: h.caution || "" })),
+    chat: (turns || []).map((m) => m.content),
+  };
+}
+const bundleText = (b) => [b.headline, b.summary, b.urgency_reason, ...b.next_steps, ...b.helpers.map((h) => h.summary)].join(" ");
+function applyBundle(a, turns, b) {
+  const arr = (x, fb) => (Array.isArray(x) && x.length === fb.length ? x.map(String) : fb);
+  const str = (x, fb) => (typeof x === "string" && x.trim() ? x : fb);
+  const out = { ...a, headline: str(b.headline, a.headline), summary: str(b.summary, a.summary), urgency_reason: str(b.urgency_reason, a.urgency_reason),
+    understood: arr(b.understood, a.understood || []), next_steps: arr(b.next_steps, a.next_steps || []), ask_doctor: arr(b.ask_doctor, a.ask_doctor || []), clarify: arr(b.clarify, a.clarify || []) };
+  if (a.lk) out.lk = { ...a.lk, rows: a.lk.rows.map((p, i) => { const q = (b.possibilities || [])[i] || {}; return { ...p, name: str(q.name, p.name), why_for: arr(q.why_for, p.why_for || []), why_against: arr(q.why_against, p.why_against || []), confirm_with: arr(q.confirm_with, p.confirm_with || []) }; }) };
+  out.helpers = (a.helpers || []).map((h, i) => { const q = (b.helpers || [])[i] || {}; return { ...h, name: str(q.name, h.name), for_what: str(q.for_what, h.for_what), summary: str(q.summary, h.summary), caution: typeof q.caution === "string" ? q.caution : h.caution }; });
+  const chat = Array.isArray(b.chat) && b.chat.length === (turns || []).length ? b.chat : null;
+  return { answer: out, turns: (turns || []).map((m, i) => ({ ...m, content: chat ? String(chat[i]) : m.content })) };
+}
+let translating = null;
+async function ensureAnswerLang() {
+  if (!state.answer || state.answerLang === lang || translating === lang || !sample) return;
+  translating = lang;
+  render();
+  try {
+    const b = answerBundle(state.answer, state.turns);
+    const tb = await translateJson(b, lang);
+    if (translating !== lang) return;
+    const res = applyBundle(state.answer, state.turns, tb);
+    state.answer = res.answer; state.turns = res.turns; state.answerLang = lang;
+    saveSession();
+  } catch (e) { state.langFail = lang; }
+  translating = null;
+  render();
+}
+
+/* ---------- actions ---------- */
+async function ask() {
+  const q = state.text.trim();
+  if (!q && !state.files.length) return;
+  if (!state.sex || state.age === "") { state.view = "ask"; state.error = t("ask.need_basics"); state.missing = true; return render(); }
+  state.view = "wait"; state.error = ""; state.stage = t("ask.stage.think"); render();
+  if (!sample) { state.view = "ask"; state.error = t("pv.unavailable"); return render(); }
+  try { localStorage.setItem("llb_basic", JSON.stringify({ age: state.age, sex: state.sex })); } catch (e) {}
+  ctl = new AbortController();
+  try {
+    if (state.files.length) { state.stage = t("ask.stage.read"); render(); }
+    const prep = await prepareFiles(state.files);
+    state.stage = t("ask.stage.write"); render();
+    const opts = { signal: ctl.signal, cache: false };
+    if (prep.images.length) opts.images = prep.images;
+    let a = await sample.json(askPrompt(q, prep.texts, prep.images.length), opts);
+    if (!a || typeof a !== "object") throw { code: "invalid_json" };
+    if (!scriptOk([a.headline, a.summary, ...(a.next_steps || [])].join(" "), lang)) {
+      // The AI drifted into another language: translate the text fields once, never the numbers.
+      const tmp = { ...a, lk: { rows: (a.possibilities || []).map((p) => ({ ...p })) } };
+      const fixed = applyBundle(tmp, [], await translateJson(answerBundle(tmp, []), lang, ctl.signal)).answer;
+      a = { ...a, headline: fixed.headline, summary: fixed.summary, urgency_reason: fixed.urgency_reason, understood: fixed.understood, next_steps: fixed.next_steps, ask_doctor: fixed.ask_doctor, clarify: fixed.clarify, helpers: fixed.helpers,
+        possibilities: (a.possibilities || []).map((p, i) => ({ ...p, ...(fixed.lk.rows[i] || {}) })) };
+    }
+    // rule-based floor: can only raise urgency
+    let u = URG.includes(a.urgency) ? a.urgency : "soon", fromRules = false;
+    if (isEmergencyText(q) && u !== "emergency") { u = "emergency"; fromRules = true; }
+    const age = parseInt(state.age, 10);
+    if ((state.pregnant || age < 1 || age >= 75) && u === "self_care") u = "soon";
+    const lk = normalise(Array.isArray(a.possibilities) ? a.possibilities : []);
+    state.answer = { ...a, urgency: u, fromRules, lk, notes: prep.notes, helpers: (a.helpers || []).slice(0, 6) };
+    state.view = "answer";
+    state.sessionId = uid8(); state.created = new Date().toISOString(); state.asked = q; state.turns = []; state.answerLang = lang; state.langFail = null;
+    saveSession();
+  } catch (e) {
+    state.view = "ask";
+    if (e && e.code === "cancelled") return render();
+    state.error = e && e.code === "not_granted" ? t("pv.not_granted") : e && e.code === "rate_limited" ? t("pv.rate") : e && e.code === "image_rejected" ? t("pv.file_skip", { name: "" }) : t("err.generic");
+  }
+  render(); window.scrollTo(0, 0);
+}
+
+async function openDeep(item) {
+  const back = document.createElement("div");
+  back.className = "back-drop";
+  back.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(item.name)}"><div class="sh"><div><span class="muted small">${esc(item.type === "condition" ? t("deep.kind_condition") : item.kind === "medicine" ? t("deep.kind_drug") : t("deep.kind_helper"))}</span><h2>${esc(item.name)}</h2></div><button class="x" aria-label="${esc(t("deep.close"))}">×</button></div><div class="body"><div class="dots"><span></span><span></span><span></span></div><p>${esc(t("deep.loading"))}</p></div></div>`;
+  document.body.appendChild(back); document.body.style.overflow = "hidden";
+  const dc = new AbortController();
+  const close = () => { dc.abort(); back.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  back.addEventListener("click", (e) => { if (e.target === back) close(); });
+  back.querySelector(".x").onclick = close; back.querySelector(".x").focus();
+  const body = back.querySelector(".body");
+  try {
+    let d = await sample.json(deepPrompt(item), { signal: dc.signal, cache: { gcTime: 3600000 } });
+    if (d && !scriptOk([d.overview, d.bottom_line, ...(d.key_points || [])].join(" "), lang)) d = await translateJson(d, lang, dc.signal);
+    body.innerHTML = deepHtml(d || {}, item);
+  } catch (e) {
+    if (e && e.code === "cancelled") return;
+    body.innerHTML = `<div class="alert">${esc(e && e.code === "not_granted" ? t("pv.not_granted") : t("err.generic"))}</div>`;
+  }
+}
+
+function links(item) {
+  const q = encodeURIComponent(item.name_en), L = [];
+  if (item.kind === "medicine") L.push(["DailyMed (FDA label)", `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}`]);
+  if (item.kind === "supplement") L.push(["Examine.com", `https://examine.com/search/?q=${q}`], ["NIH Office of Dietary Supplements", `https://ods.od.nih.gov/search.aspx?q=${q}`]);
+  L.push(["PubMed", `https://pubmed.ncbi.nlm.nih.gov/?term=${q}&filter=pubt.meta-analysis&filter=pubt.systematicreview`], ["Cochrane Library", `https://www.cochranelibrary.com/search?q=${q}`],
+    ["ClinicalTrials.gov", `https://clinicaltrials.gov/search?${item.type === "condition" ? "cond" : "intr"}=${q}`], ["MedlinePlus", `https://medlineplus.gov/search/?query=${q}`], ["WHO", `https://www.who.int/publications/b/search?term=${q}`]);
+  return `<div class="links">${L.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("")}</div>`;
+}
+const list = (a) => (Array.isArray(a) && a.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "");
+function deepHtml(d, item) {
+  const conf = ["high", "medium", "low"].includes(d.confidence) ? d.confidence : "medium";
+  const res = Array.isArray(d.research) ? d.research : [];
+  return `<div class="bl ${conf}"><span class="small">${esc(t("deep.bottom"))} · ${esc(t("deep.conf." + conf))}</span><p>${esc(d.bottom_line)}</p></div>
+  <p>${esc(d.overview)}</p>${list(d.key_points)}
+  ${res.length ? `<section><h3>${esc(t("pv.research"))}</h3><p class="small muted">${esc(t("pv.research_note"))}</p><ul class="res">${res.map((r) => `<li class="r-${esc(r.result)}"><span class="d"></span><span>${esc(r.what)}</span></li>`).join("")}</ul></section>` : ""}
+  ${d.official ? `<section><h3>${esc(t("pv.official"))}</h3><p>${esc(d.official)}</p></section>` : ""}
+  ${d.amounts_in_studies && item.kind === "supplement" ? `<section><h3>${esc(t("deep.amounts"))}</h3><p>${esc(d.amounts_in_studies)}</p><p class="small muted">${esc(t("deep.amounts_note"))}</p></section>` : ""}
+  ${(d.safety || []).length || (d.avoid_if || []).length || (d.interactions || []).length ? `<section class="safety"><h3>${esc(t("deep.safety"))}</h3>${list(d.safety)}${(d.avoid_if || []).length ? `<b>${esc(t("deep.avoid_if"))}</b>${list(d.avoid_if)}` : ""}${(d.interactions || []).length ? `<b>${esc(t("deep.interactions"))}</b>${list(d.interactions)}` : ""}</section>` : ""}
+  ${(d.open_questions || []).length ? `<section><h3>${esc(t("deep.open"))}</h3>${list(d.open_questions)}</section>` : ""}
+  <section><h3>${esc(t("deep.read_more"))}</h3>${links(item)}</section>`;
+}
+
+/* ---------- history: private per person in the Claude account, else this browser ---------- */
+let store = null, storeKind = "none";
+const LOCAL_KEY = "llb_history";
+const uid8 = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+(async () => {
+  try {
+    const user = window.claude ? await window.claude.use("user") : null;
+    const db = window.claude ? await window.claude.use("db") : null;
+    const id = user ? await user.id() : null;
+    if (db && id) { store = db.collection("data/users/" + id); storeKind = "account"; }
+  } catch (e) { store = null; }
+  if (!store) { try { localStorage.setItem("llb_probe", "1"); storeKind = "local"; } catch (e) { storeKind = "none"; } }
+})();
+function localAll() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch (e) { return []; } }
+async function listSessions() {
+  if (store) {
+    try { const snap = await store.orderBy("updated", "desc").limit(100).get(); return snap.docs.map((d) => ({ id: d.id, ...d.data() })); }
+    catch (e) { return []; }
+  }
+  return localAll().sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+}
+let saving = Promise.resolve();
+function saveSession() {
+  if (!state.answer || !state.sessionId) return;
+  const doc = {
+    created: state.created, updated: new Date().toISOString(), lang, age: state.age, sex: state.sex, pregnant: !!state.pregnant,
+    question: (state.asked || "").slice(0, 4000), answer: state.answer, turns: state.turns.slice(-40), answerLang: state.answerLang || lang,
+    title: String(state.answer.headline || state.asked || "").slice(0, 160),
+  };
+  saving = saving.then(async () => {
+    try {
+      if (store) {
+        try { await store.doc(state.sessionId).set(JSON.parse(JSON.stringify(doc))); }
+        catch (err) {
+          // e.g. a view-only visitor: keep their history in this browser instead
+          store = null;
+          try { localStorage.setItem("llb_probe", "1"); storeKind = "local"; } catch (e2) { storeKind = "none"; throw err; }
+        }
+      }
+      if (!store && storeKind === "local") {
+        const all = localAll().filter((x) => x.id !== state.sessionId);
+        all.unshift({ id: state.sessionId, ...doc });
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(all.slice(0, 30)));
+      }
+      const el = document.getElementById("savedNote"); if (el) el.textContent = "✓ " + t("pv.saved");
+    } catch (e) { const el = document.getElementById("savedNote"); if (el) el.textContent = ""; }
+  });
+}
+async function deleteSession(id) {
+  if (store) { try { await store.doc(id).delete(); } catch (e) {} }
+  else { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(localAll().filter((x) => x.id !== id))); } catch (e) {} }
+}
+
+/* ---------- follow-up conversation ---------- */
+function chatContext() {
+  const a = state.answer;
+  const brief = {
+    headline: a.headline, summary: a.summary, urgency: a.urgency,
+    possibilities: (a.lk ? a.lk.rows : []).map((p) => ({ name: p.name, likely_percent: p.mid, range: [p.lo, p.hi] })),
+    helpers: (a.helpers || []).map((h) => ({ name: h.name, verdict: h.verdict, evidence: h.strength, caution: h.caution })),
+    next_steps: a.next_steps, understood: a.understood,
+  };
+  return `You are LabLens Bio, a calm health guide for people with no medical training, mainly in India and Bangladesh. You are continuing a conversation about the answer below.
+${LANG_RULE(lang)} This applies to every reply, even if the person writes to you in a different language.
+Rules: explain and educate; never diagnose, never prescribe, never give prescription drug doses, never tell anyone to stop a prescribed medicine. When in doubt, advise seeing a doctor. If the person mentions emergency signs (chest pain, stroke signs, severe breathlessness, fainting, seizures, heavy bleeding, suicidal thoughts, pregnancy danger signs, a very sick infant), tell them first to call 112 (India) or 999 (Bangladesh) now.
+Do not invent study titles, authors or exact figures. Answer in plain text only (no markdown, no tables): short paragraphs, and list items on their own lines starting with "• ". Keep replies under about 180 words unless asked for more.
+
+Person: age ${state.age}, sex ${state.sex}${state.pregnant ? ", pregnant" : ""}.
+Their original question: ${state.asked || "(reports only)"}
+The answer they were given: ${JSON.stringify(brief)}`;
+}
+
+let chatCtl = null;
+async function sendChat(text) {
+  const msg = text.trim();
+  if (!msg || !sample || chatCtl) return;
+  state.turns.push({ role: "user", content: msg.slice(0, 2000) });
+  const box = document.getElementById("msgs");
+  box.append(bubble("user", msg));
+  if (isEmergencyText(msg)) box.append(bubble("alarm", t("pv.emergency_chat")));
+  const out = bubble("bot", t("common.loading")); box.append(out);
+  const body = out.querySelector(".txt");
+  setChatBusy(true);
+  chatCtl = new AbortController();
+  const turns = state.turns.slice(-20);
+  try {
+    const { text: reply } = await sample([{ role: "user", content: chatContext() }, ...turns], {
+      cache: false, signal: chatCtl.signal, onText: ({ text }) => { body.textContent = text; },
+    });
+    let final = reply;
+    if (!scriptOk(reply, lang)) {
+      try {
+        const tr = await sample(`Translate this text into ${LANG_AI[lang]}. Keep medicine names, numbers and the line layout. Output only the translation.\n\n${reply}`, { cache: false, signal: chatCtl.signal });
+        final = tr.text;
+      } catch (e) { /* keep original */ }
+    }
+    body.textContent = final;
+    state.turns.push({ role: "assistant", content: final });
+    saveSession();
+  } catch (e) {
+    if (e && e.text) { body.textContent = e.text; state.turns.push({ role: "assistant", content: e.text }); saveSession(); }
+    else { out.remove(); state.turns.pop(); }
+    if (e && e.code && e.code !== "cancelled") box.append(bubble("alarm", e.code === "not_granted" ? t("pv.not_granted") : e.code === "rate_limited" ? t("pv.rate") : t("err.generic")));
+  } finally { chatCtl = null; setChatBusy(false); }
+}
+function bubble(kind, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + kind;
+  if (kind !== "alarm") { const l = document.createElement("span"); l.className = "who-lbl"; l.textContent = kind === "user" ? t("pv.you") : "LabLens Bio"; d.append(l); }
+  const b = document.createElement("span"); b.className = "txt"; b.textContent = text; d.append(b);
+  return d;
+}
+function setChatBusy(busy) {
+  const send = document.getElementById("send"), stop = document.getElementById("chatStop");
+  if (send) send.hidden = busy; if (stop) stop.hidden = !busy;
+}
+
+/* ---------- summary to share with a doctor ---------- */
+function doctorText() {
+  const a = state.answer, L = [];
+  L.push("LabLens Bio — " + new Date(state.created || Date.now()).toLocaleString(lang === "en" ? "en-IN" : lang + "-IN"));
+  L.push(`${t("ask.age")}: ${state.age} · ${t("profile.sex")}: ${t("sex." + state.sex)}${state.pregnant ? " · " + t("profile.pregnant") : ""}`);
+  if (state.asked) L.push("", "Q: " + state.asked);
+  L.push("", a.headline || "", a.summary || "");
+  if (a.lk && a.lk.rows.length) { L.push("", t("ask.likely_title") + ":"); a.lk.rows.forEach((p) => L.push(`• ${p.name}: ~${p.mid}% (${p.lo}–${p.hi})`)); L.push(`• ${t("ask.other")}: ~${a.lk.other}%`); }
+  if ((a.helpers || []).length) { L.push("", t("ask.help_title") + ":"); a.helpers.forEach((h) => L.push(`• ${h.name}: ${t("ask.v." + h.verdict)} (${t("res.strength." + h.strength)})${h.caution ? " — " + h.caution : ""}`)); }
+  if ((a.next_steps || []).length) { L.push("", t("ask.next") + ":"); a.next_steps.forEach((x) => L.push("• " + x)); }
+  if ((a.ask_doctor || []).length) { L.push("", t("res.questions") + ":"); a.ask_doctor.forEach((x) => L.push("• " + x)); }
+  if (state.turns.length) { L.push("", t("pv.chat_title") + ":"); state.turns.forEach((m) => L.push((m.role === "user" ? t("pv.you") : "LabLens Bio") + ": " + m.content)); }
+  L.push("", t("pv.banner"));
+  return L.join("\n");
+}
+
+/* ---------- views ---------- */
+function render() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("#langs button").forEach((b) => b.classList.toggle("on", b.dataset.l === lang));
+  document.getElementById("tagline").textContent = t("brand.tagline");
+  document.getElementById("sosBtn").textContent = t("nav.emergency");
+  document.getElementById("histLbl").textContent = t("pv.history");
+  document.getElementById("histBtn").setAttribute("aria-label", t("pv.history"));
+  document.getElementById("foot").textContent = t("footer.disclaimer");
+  if (state.view === "wait") return renderWait();
+  if (state.view === "answer") return renderAnswer();
+  if (state.view === "sos") return renderSos();
+  if (state.view === "history") return renderHistory();
+  renderAsk();
+}
+
+function renderAsk() {
+  app.innerHTML = `
+  <p class="note">${esc(t("pv.banner"))}</p>
+  <h1 class="title">${esc(t("ask.title"))}</h1>
+  <p class="sub">${esc(t("ask.sub"))}</p>
+  ${state.error ? `<div class="alert" role="alert">${esc(state.error)}</div>` : ""}
+  <form class="box" id="f">
+    <textarea id="q" rows="4" aria-label="${esc(t("ask.title"))}" placeholder="${esc(t("ask.placeholder"))}">${esc(state.text)}</textarea>
+    ${state.files.length ? `<ul class="chips">${state.files.map((f, i) => `<li>${esc(f.name)}<button type="button" data-rm="${i}" aria-label="${esc(t("common.remove"))}">×</button></li>`).join("")}</ul>` : ""}
+    <div class="bar">
+      <button type="button" class="attach" id="att"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5 12.4 19a5 5 0 0 1-7.1-7.1l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"/></svg>${esc(t("ask.attach"))}</button>
+      <input type="file" id="file" multiple hidden accept="image/*,application/pdf,.csv,.txt,.json,.xml,.hl7,.md,.html">
+      <span class="who${state.missing ? " need" : ""}"><input id="age" aria-required="true" inputmode="numeric" placeholder="${esc(t("ask.age"))}" aria-label="${esc(t("ask.age"))}" value="${esc(state.age)}">
+        <select id="sex" aria-required="true" aria-label="${esc(t("profile.sex"))}"><option value="">${esc(t("profile.sex"))}</option>${["female", "male", "other"].map((s) => `<option value="${s}" ${state.sex === s ? "selected" : ""}>${esc(t("sex." + s))}</option>`).join("")}</select></span>
+      <button class="go" id="go" type="submit">${esc(t("ask.go"))}</button>
+    </div>
+    ${state.sex === "female" ? `<label class="preg"><input type="checkbox" id="preg" ${state.pregnant ? "checked" : ""}> ${esc(t("profile.pregnant"))}</label>` : ""}
+  </form>
+  <div class="ex">${["ask.ex1", "ask.ex4", "ask.ex3", "ask.ex2"].map((k) => `<button type="button" data-ex="${k}">${esc(t(k))}</button>`).join("")}</div>
+  <p class="small muted" style="margin-top:24px">${esc(t("ask.foot"))}</p>`;
+  const q = app.querySelector("#q"), go = app.querySelector("#go");
+  const sync = () => { go.disabled = !(q.value.trim().length >= 3 || state.files.length); };
+  q.oninput = () => { state.text = q.value; sync(); }; sync();
+  app.querySelector("#att").onclick = () => app.querySelector("#file").click();
+  app.querySelector("#file").onchange = (e) => { state.files = [...state.files, ...Array.from(e.target.files)].slice(0, 8); state.text = q.value; render(); };
+  app.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { state.files.splice(+b.dataset.rm, 1); state.text = q.value; render(); }));
+  app.querySelector("#age").oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 3); state.age = e.target.value; };
+  app.querySelector("#sex").onchange = (e) => { state.sex = e.target.value; state.text = q.value; render(); };
+  const preg = app.querySelector("#preg"); if (preg) preg.onchange = (e) => (state.pregnant = e.target.checked);
+  app.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => { state.text = t(b.dataset.ex); q.value = state.text; sync(); q.focus(); }));
+  app.querySelector("#f").onsubmit = (e) => {
+    e.preventDefault(); state.text = q.value;
+    const age = parseInt(state.age, 10);
+    if (!state.sex || !(age >= 0 && age < 120) || state.age === "") {
+      state.error = t("ask.need_basics"); state.missing = true; render();
+      const first = !state.age ? document.getElementById("age") : document.getElementById("sex");
+      if (first) first.focus();
+      return;
+    }
+    state.missing = false; ask();
+  };
+  const box = app.querySelector("#f");
+  box.ondragover = (e) => e.preventDefault();
+  box.ondrop = (e) => { e.preventDefault(); state.files = [...state.files, ...Array.from(e.dataTransfer.files)].slice(0, 8); state.text = q.value; render(); };
+}
+
+function renderWait() {
+  app.innerHTML = `<div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><h1 class="title" style="margin-top:0" aria-live="polite">${esc(state.stage)}</h1><p class="muted small">${esc(t("ask.wait_note"))}</p><button class="go ghost" id="stop">${esc(t("pv.stop"))}</button>`;
+  app.querySelector("#stop").onclick = () => ctl && ctl.abort();
+}
+
+function renderAnswer() {
+  if (state.answerLang && state.answerLang !== lang && state.langFail !== lang) {
+    if (translating !== lang) setTimeout(ensureAnswerLang, 0);
+    app.innerHTML = `<div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><h1 class="title" style="margin-top:0" aria-live="polite">${esc(t("pv.translating"))}</h1>`;
+    return;
+  }
+  const a = state.answer, u = a.urgency;
+  const helpers = a.helpers || [];
+  const langNote = state.answerLang && state.answerLang !== lang ? `<div class="alert warn small">${esc(t("err.generic"))}</div>` : "";
+  app.innerHTML = `
+  <button class="back" id="new">← ${esc(t("ask.new"))}</button>
+  ${langNote}
+  ${u === "emergency" || u === "today" || u === "soon" ? `<div class="urge u-${u}" role="${u === "emergency" ? "alert" : "status"}"><strong>${esc(t("ask.u." + u))}</strong><span>${esc(a.urgency_reason)}</span>${u === "emergency" ? `<span class="calls"><span>112</span><span>108</span><span>999 (BD)</span></span>` : ""}</div>` : ""}
+  ${(a.notes || []).map((n) => `<div class="alert warn small">${esc(n)}</div>`).join("")}
+  <h1 class="head">${esc(a.headline)}</h1><p class="sum">${esc(a.summary)}</p>
+  ${a.lk.rows.length ? `<section class="block"><h2>${esc(t("ask.likely_title"))}</h2><p class="small muted">${esc(t("ask.likely_note"))}</p><div class="lk">
+    ${a.lk.rows.map((p, i) => `<button class="row${i === 0 ? " top" : ""}" data-p="${i}" aria-label="${esc(t("ask.lk_aria", { name: p.name, mid: p.mid, low: p.lo, high: p.hi }))}"><span class="nm">${esc(p.name)}</span><span class="trk" aria-hidden="true"><span class="rng" style="left:${p.lo}%;width:${Math.max(1, p.hi - p.lo)}%"></span><span class="mid" style="width:${p.mid}%"></span></span><span class="val">~${p.mid}%<small>${p.lo}–${p.hi}</small></span></button>`).join("")}
+    <div class="row other"><span class="nm">${esc(t("ask.other"))}</span><span class="trk"><span class="mid" style="width:${a.lk.other}%"></span></span><span class="val">~${a.lk.other}%</span></div></div>
+    ${(() => { const p = a.lk.rows[0]; return p ? `<details class="why"><summary>${esc(t("ask.why_top", { name: p.name }))}</summary>${(p.why_for || []).length ? `<b>${esc(t("ask.points_for"))}</b>${list(p.why_for)}` : ""}${(p.why_against || []).length ? `<b>${esc(t("ask.points_against"))}</b>${list(p.why_against)}` : ""}${(p.confirm_with || []).length ? `<b>${esc(t("ask.confirm_with"))}</b>${list(p.confirm_with)}` : ""}</details>` : ""; })()}
+  </section>` : ""}
+  ${helpers.length ? `<section class="block"><h2>${esc(t("ask.help_title"))}</h2><ul class="helpers">${helpers.map((h, i) => {
+    const v = ["helps", "may_help", "unclear", "doesnt_help", "avoid"].includes(h.verdict) ? h.verdict : "unclear";
+    const s = ["strong", "moderate", "limited"].includes(h.strength) ? h.strength : "limited";
+    const dots = { strong: 3, moderate: 2, limited: 1 }[s];
+    const kind = ["supplement", "medicine", "lifestyle", "food", "medical"].includes(h.kind) ? h.kind : "medical";
+    return `<li><button class="hl" data-h="${i}"><span class="ht"><span class="hn">${esc(h.name)}</span><span class="vd v-${v}">${esc(t("ask.v." + v))}</span></span><span>${esc(h.summary)}</span><span class="meta"><span class="ev">${[1, 2, 3].map((d) => `<i class="${d <= dots ? "on" : ""}"></i>`).join("")}</span><span>${esc(t("res.strength." + s))}</span><span class="muted">· ${esc(t("ask.kind." + kind))}</span></span>${h.caution ? `<span class="caution">${esc(h.caution)}</span>` : ""}<span class="deeper">${esc(t("ask.go_deeper"))} →</span></button></li>`;
+  }).join("")}</ul><p class="small muted">${esc(t("pv.help_note"))}</p></section>` : ""}
+  ${(a.next_steps || []).length || (a.ask_doctor || []).length ? `<section class="block cols">${(a.next_steps || []).length ? `<div><h2>${esc(t("ask.next"))}</h2><ol>${a.next_steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>` : ""}${(a.ask_doctor || []).length ? `<div><h2>${esc(t("res.questions"))}</h2>${list(a.ask_doctor)}</div>` : ""}</section>` : ""}
+  ${(a.clarify || []).length ? `<section class="block"><h2>${esc(t("ask.refine"))}</h2>${a.clarify.slice(0, 3).map((c, i) => `<label class="field">${esc(c)}<input data-c="${i}"></label>`).join("")}<button class="go" id="refine">${esc(t("ask.update"))}</button></section>` : ""}
+  ${(a.understood || []).length ? `<details class="und block"><summary>${esc(t("ask.understood"))}</summary>${list(a.understood)}</details>` : ""}
+  <div class="tools"><button class="go ghost" id="copyDoc">${esc(t("pv.copy"))}</button><span class="saved" id="savedNote"></span></div>
+  <div id="copyOut"></div>
+  <section class="chat" aria-label="${esc(t("pv.chat_title"))}">
+    <h2 style="font-size:1.3rem">${esc(t("pv.chat_title"))}</h2>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="composer" id="chatForm"><textarea id="chatIn" rows="1" aria-label="${esc(t("pv.chat_title"))}" placeholder="${esc(t("pv.chat_ph"))}"></textarea><button class="go" id="send" type="submit">${esc(t("pv.send"))}</button><button class="go ghost" id="chatStop" type="button" hidden>${esc(t("pv.stop"))}</button></form>
+  </section>
+  <p class="small muted block">${esc(t("ask.disclaimer"))}</p>`;
+  const msgs = app.querySelector("#msgs");
+  (state.turns || []).forEach((m) => msgs.append(bubble(m.role === "user" ? "user" : "bot", m.content)));
+  const chatIn = app.querySelector("#chatIn");
+  chatIn.addEventListener("input", () => { chatIn.style.height = "auto"; chatIn.style.height = Math.min(160, chatIn.scrollHeight) + "px"; });
+  chatIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); app.querySelector("#chatForm").requestSubmit(); } });
+  app.querySelector("#chatForm").onsubmit = (e) => { e.preventDefault(); const v = chatIn.value; chatIn.value = ""; chatIn.style.height = "auto"; sendChat(v); };
+  app.querySelector("#chatStop").onclick = () => chatCtl && chatCtl.abort();
+  app.querySelector("#copyDoc").onclick = async () => {
+    const txt = doctorText(), out = app.querySelector("#copyOut");
+    try { await navigator.clipboard.writeText(txt); out.innerHTML = `<p class="saved">${esc(t("pv.copied"))}</p>`; }
+    catch (e) { out.innerHTML = `<p class="small">${esc(t("pv.copy_manual"))}</p><textarea class="copybox" readonly></textarea>`; const ta = out.querySelector("textarea"); ta.value = txt; ta.focus(); ta.select(); }
+  };
+  app.querySelector("#new").onclick = () => { if (chatCtl) chatCtl.abort(); state.view = "ask"; state.answer = null; state.text = ""; state.files = []; state.turns = []; state.sessionId = null; render(); };
+  app.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { const p = a.lk.rows[+b.dataset.p]; openDeep({ type: "condition", name: p.name, name_en: p.name_en || p.name, kind: "condition" }); }));
+  app.querySelectorAll("[data-h]").forEach((b) => (b.onclick = () => { const h = helpers[+b.dataset.h]; openDeep({ type: "helper", name: h.name, name_en: h.name_en || h.name, kind: h.kind, for_what: h.for_what }); }));
+  const rf = app.querySelector("#refine");
+  if (rf) rf.onclick = () => {
+    const extra = [...app.querySelectorAll("[data-c]")].map((inp) => (inp.value.trim() ? `${a.clarify[+inp.dataset.c]} ${inp.value.trim()}` : "")).filter(Boolean).join("\n");
+    if (!extra) return;
+    state.text = `${state.text}\n\n${extra}`.trim(); ask();
+  };
+}
+
+async function renderHistory() {
+  app.innerHTML = `<button class="back" id="bk">← ${esc(t("ask.new"))}</button><h1 class="head">${esc(t("pv.history_title"))}</h1>
+  <p class="small muted">${esc(storeKind === "account" ? t("pv.history_private") : storeKind === "local" ? t("pv.history_local") : t("pv.history_none"))}</p><div id="hl"><div class="dots"><span></span><span></span><span></span></div></div>`;
+  app.querySelector("#bk").onclick = () => { state.view = state.answer ? "answer" : "ask"; render(); };
+  const items = await listSessions();
+  if (state.view !== "history") return;
+  const hl = app.querySelector("#hl");
+  if (!items.length) { hl.innerHTML = `<p>${esc(t("pv.history_empty"))}</p>`; return; }
+  hl.innerHTML = `<ul class="hlist">${items.map((x, i) => `<li class="hitem"><button class="hopen" data-o="${i}"><b>${esc(x.title || x.question || "—")}</b><span class="small muted">${esc(new Date(x.updated || x.created).toLocaleString(lang === "en" ? "en-IN" : lang + "-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))} · ${esc(t("ask.age"))} ${esc(x.age)} · ${esc(x.sex ? t("sex." + x.sex) : "")}${(x.turns || []).length ? " · " + esc(t("pv.messages", { n: x.turns.length })) : ""}</span></button><button class="hdel" data-d="${i}">${esc(t("pv.delete"))}</button></li>`).join("")}</ul>`;
+  hl.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
+    const x = items[+b.dataset.o];
+    Object.assign(state, { answer: x.answer, turns: x.turns || [], sessionId: x.id, created: x.created, asked: x.question, text: x.question || "", age: x.age || "", sex: x.sex || "", pregnant: !!x.pregnant, view: "answer", answerLang: x.answerLang || x.lang || "en", langFail: null });
+    render(); window.scrollTo(0, 0);
+  }));
+  hl.querySelectorAll("[data-d]").forEach((b) => (b.onclick = async () => {
+    if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = t("pv.delete_again"); setTimeout(() => { if (b.isConnected) { b.classList.remove("arm"); b.textContent = t("pv.delete"); } }, 4000); return; }
+    const x = items[+b.dataset.d]; await deleteSession(x.id);
+    if (state.sessionId === x.id) { state.sessionId = null; }
+    renderHistory();
+  }));
+}
+
+function renderSos() {
+  app.innerHTML = `<button class="back" id="bk">← ${esc(t("ask.new"))}</button><h1 class="head">${esc(t("em.title"))}</h1>
+  ${["IN", "BD"].map((c) => `<h2 style="margin-top:20px;font-size:1.2rem">${esc(t(c === "IN" ? "em.india" : "em.bangladesh"))}</h2><div class="nums">${NUMS[c].map(([k, n]) => `<div class="num"><b>${n}</b>${esc(t("em.num." + k))}</div>`).join("")}</div>`).join("")}`;
+  app.querySelector("#bk").onclick = () => { state.view = state.answer ? "answer" : "ask"; render(); };
+}
+
+document.querySelectorAll("#langs button").forEach((b) => (b.onclick = () => {
+  if (chatCtl) chatCtl.abort();
+  lang = b.dataset.l; try { localStorage.setItem("llb_lang", lang); } catch (e) {}
+  const q = document.getElementById("q"); if (q) state.text = q.value;
+  render();
+}));
+document.getElementById("histBtn").onclick = () => { const q = document.getElementById("q"); if (q) state.text = q.value; state.view = "history"; render(); };
+document.getElementById("sosBtn").onclick = () => { const q = document.getElementById("q"); if (q) state.text = q.value; state.view = "sos"; render(); };
+try { const b = JSON.parse(localStorage.getItem("llb_basic") || "{}"); state.age = b.age || ""; state.sex = b.sex || ""; } catch (e) {}
+render();
+}
+</script>
+</body>
+</html>
