@@ -134,6 +134,7 @@ export default function Ask() {
     <section className="ask">
       <h1 className="ask-title">{t("ask.title")}</h1>
       <p className="ask-sub">{t("ask.sub")}</p>
+      <p className="trust">{t("ask.sources")}</p>
 
       {phase.kind === "error" && <div className="alert urgent" role="alert">{t(`err.${phase.code}` as Key)}</div>}
 

@@ -51,6 +51,7 @@ export function readMoreLinks(topic: string, kind: "condition" | "helper" | "dru
     { label: "Cochrane Library", url: `https://www.cochranelibrary.com/search?q=${q}` },
     { label: "ClinicalTrials.gov", url: `https://clinicaltrials.gov/search?${kind === "condition" ? "cond" : "intr"}=${q}` },
     { label: "MedlinePlus", url: `https://medlineplus.gov/search/?query=${q}` },
+    { label: "WHO", url: `https://www.who.int/publications/b/search?term=${q}` },
   ];
   if (kind === "drug") {
     links.unshift({ label: "DailyMed (FDA label)", url: `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}` });
