@@ -14,7 +14,7 @@ export const maxDuration = 120;
  */
 export async function POST(req: Request): Promise<Response> {
   if (!rateLimit(`tr:${clientIp(req)}`, 30).ok) return jsonError("rate", 429);
-  let b: { answer?: Answer; lang?: unknown };
+  let b: { answer?: Answer; lang?: unknown; turns?: { role: "user" | "assistant"; content: string }[] };
   try { b = await req.json(); } catch { return jsonError("bad_request", 400); }
   const a = b.answer;
   if (!a || !isLang(b.lang) || JSON.stringify(a).length > 200_000) return jsonError("bad_request", 400);
@@ -24,7 +24,9 @@ export async function POST(req: Request): Promise<Response> {
     understood: a.understood, next_steps: a.next_steps, ask_doctor: a.ask_doctor, clarify: a.clarify,
     possibilities: a.possibilities.map((p) => ({ name: p.name, why_for: p.why_for, why_against: p.why_against, confirm_with: p.confirm_with })),
     helpers: a.helpers.map((h) => ({ name: h.name, for_what: h.for_what, summary: h.summary, caution: h.caution })),
+    chat: (Array.isArray(b.turns) ? b.turns : []).slice(-40).map((m) => String(m.content ?? "")),
   };
+  const turnsIn = (Array.isArray(b.turns) ? b.turns : []).slice(-40);
   const tb = await translateJson(bundle, AI_LANGUAGE[b.lang]);
   const arr = (x: unknown, fb: string[]) => (Array.isArray(x) && x.length === fb.length ? x.map(String) : fb);
   const str = (x: unknown, fb: string) => (typeof x === "string" && x.trim() ? x : fb);
@@ -36,5 +38,7 @@ export async function POST(req: Request): Promise<Response> {
     possibilities: a.possibilities.map((p, i) => { const q = tb.possibilities?.[i]; return q ? { ...p, name: str(q.name, p.name), why_for: arr(q.why_for, p.why_for), why_against: arr(q.why_against, p.why_against), confirm_with: arr(q.confirm_with, p.confirm_with) } : p; }),
     helpers: a.helpers.map((h, i) => { const q = tb.helpers?.[i]; return q ? { ...h, name: str(q.name, h.name), for_what: str(q.for_what, h.for_what), summary: str(q.summary, h.summary), caution: typeof q.caution === "string" ? q.caution : h.caution } : h; }),
   };
-  return Response.json(out);
+  const chat = Array.isArray(tb.chat) && tb.chat.length === turnsIn.length ? tb.chat.map(String) : null;
+  const turns = turnsIn.map((m, i) => ({ role: m.role, content: chat ? chat[i] : m.content }));
+  return Response.json({ answer: out, turns });
 }

@@ -1,22 +1,67 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Answer, Helper, Possibility } from "@/lib/agents/ask-types";
 import { EMERGENCY_NUMBERS } from "@/lib/health/emergency";
 import { useI18n } from "@/lib/i18n/provider";
+import type { SavedAnswer } from "@/lib/client/db";
+import { db } from "@/lib/client/db";
+import { doctorSummary } from "@/lib/client/summary";
+import FollowUp from "./FollowUp";
 import type { Key } from "@/lib/i18n/dict";
 import DeepSheet, { type DeepTarget } from "./DeepSheet";
 
-export default function AnswerView({ answer: a, onNew, onRefine }: { answer: Answer; onNew: () => void; onRefine?: (extra: string) => void }) {
-  const { t } = useI18n();
+type Turn = { role: "user" | "assistant"; content: string };
+
+export default function AnswerView({ answer: original, saved = null, onNew, onRefine }: { answer: Answer; saved?: SavedAnswer | null; onNew: () => void; onRefine?: (extra: string) => void }) {
+  const { t, lang } = useI18n();
+  // Strict language: an answer (and its chat) is always shown in the selected language, translating if needed.
+  const [shown, setShown] = useState<Answer>(original);
+  const [turns, setTurns] = useState<Turn[]>(saved?.turns ?? []);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [copied, setCopied] = useState<"" | "done" | "manual">("");
+  useEffect(() => { setShown(original); setTurns(saved?.turns ?? []); setFailed(false); }, [original, saved]);
+  useEffect(() => {
+    if (shown.lang === lang) return;
+    let alive = true;
+    setBusy(true); setFailed(false);
+    fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answer: shown, turns, lang }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((x: { answer: Answer; turns: Turn[] }) => {
+        if (!alive) return;
+        setShown(x.answer); setTurns(x.turns);
+        if (saved) db.put("answers", { ...saved, answer: x.answer, turns: x.turns, updatedAt: new Date().toISOString() }).catch(() => undefined);
+      })
+      .catch(() => { if (alive) setFailed(true); })
+      .finally(() => { if (alive) setBusy(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, shown]);
+  const summaryText = () => doctorSummary(shown, turns, { age: saved?.age, sex: saved?.sex, pregnant: saved?.pregnant, question: saved?.question }, t);
+  async function copySummary() {
+    try { await navigator.clipboard.writeText(summaryText()); setCopied("done"); }
+    catch { setCopied("manual"); }
+  }
+  const a = shown;
   const [deep, setDeep] = useState<DeepTarget | null>(null);
   const [replies, setReplies] = useState<Record<string, string>>({});
   const top = a.possibilities[0];
   const sources = new Map(a.sources.map((s) => [s.id, s]));
   const urgentFlags = a.red_flags.filter((f) => f.severity === "urgent");
 
+  if (busy) {
+    return (
+      <section className="ask-wait" aria-live="polite">
+        <div className="pulse" aria-hidden><span /><span /><span /></div>
+        <h1 className="ask-title">{t("ask.translating")}</h1>
+      </section>
+    );
+  }
+
   return (
     <article className="answer">
+      {failed && <div className="alert soon small">{t("err.generic")}</div>}
       <div className="answer-top">
         <button className="link-btn" onClick={onNew}>← {t("ask.new")}</button>
       </div>
@@ -102,6 +147,15 @@ export default function AnswerView({ answer: a, onNew, onRefine }: { answer: Ans
           )}
         </details>
       )}
+
+      <div className="tools no-print">
+        <button className="go ghost" onClick={copySummary}>{t("copy.doctor")}</button>
+        {saved && <span className="saved">✓ {t("saved.note")}</span>}
+      </div>
+      {copied === "done" && <p className="saved">{t("copy.done")}</p>}
+      {copied === "manual" && <><p className="small">{t("copy.manual")}</p><textarea className="copybox" readOnly value={summaryText()} onFocus={(e) => e.currentTarget.select()} /></>}
+
+      <FollowUp answer={shown} saved={saved} turns={turns} setTurns={setTurns} />
 
       <p className="muted small disclaimer">{t("ask.disclaimer")}</p>
       {deep && <DeepSheet target={deep} onClose={() => setDeep(null)} />}

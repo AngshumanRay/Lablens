@@ -95,6 +95,38 @@ const ex = {
   ],
   narrative_findings: [], research_topics: [], unreadable: [],
 };
+// Medicine question scenario (English)
+const telmaAssess = {
+  urgency: "routine", urgency_reason: "A question about a regular blood-pressure medicine; nothing urgent.",
+  understood: ["Asking about Telma 40", "Telma 40 contains telmisartan 40 mg, a blood-pressure medicine"],
+  possibilities: [],
+  helpers: [
+    { name: "Telma 40 (telmisartan)", name_en: "Telmisartan", kind: "medicine", for_what: "high blood pressure", pubmed_query: "telmisartan hypertension" },
+    { name: "Cutting down salt", name_en: "Salt reduction", kind: "food", for_what: "blood pressure", pubmed_query: "salt reduction blood pressure" },
+    { name: "Regular walking", name_en: "Aerobic exercise", kind: "lifestyle", for_what: "blood pressure", pubmed_query: "aerobic exercise blood pressure" },
+  ],
+  next_steps: ["Take it at the same time every day", "Check your BP at home and note the readings", "Ask your doctor before adding potassium supplements or painkillers like ibuprofen"],
+  ask_doctor: ["What BP should I aim for?", "Do I need a kidney and potassium blood test?", "What should I do if I feel dizzy?"],
+  clarify: [],
+};
+const telmaWrite = { headline: "Telma 40 is a common blood-pressure medicine (telmisartan).", summary: "Telmisartan relaxes blood vessels to lower blood pressure. It must not be taken in pregnancy, and some painkillers and potassium supplements can cause problems with it. Keep taking it as prescribed and ask your doctor before adding anything new.",
+  helpers: [
+    { name_en: "Telmisartan", verdict: "helps", summary: "Demo data: large trials show it lowers blood pressure and reduces heart and stroke risk.", caution: "Not for use in pregnancy.", source_ids: ["E1", "E2"] },
+    { name_en: "Salt reduction", verdict: "helps", summary: "Demo data: eating less salt lowers blood pressure, more in people who already have high BP.", caution: "", source_ids: ["E3"] },
+    { name_en: "Aerobic exercise", verdict: "helps", summary: "Demo data: 30 minutes of brisk walking most days lowers blood pressure.", caution: "", source_ids: ["E4"] },
+  ] };
+const drugDeep = { overview: "Demo data. Telmisartan belongs to a group of blood-pressure medicines called angiotensin receptor blockers (ARBs). It relaxes blood vessels so the heart pumps more easily. Telma is an Indian brand; in the US the same medicine is sold as Micardis.", key_points: ["Usually taken once a day", "Can raise potassium levels, so doctors check blood tests", "Dizziness when standing up is common at first"], studies: [
+    { source_id: "E1", finding: "Telmisartan lowered blood pressure as well as other ARBs.", design: "Meta-analysis", participants: 9000, result: "positive" },
+    { source_id: "E2", finding: "Reduced heart attacks and strokes in high-risk patients.", design: "Randomised trial", participants: 25620, result: "positive" } ],
+  amounts_in_studies: null, safety: ["Dizziness, tiredness, back pain"], avoid_if: ["Pregnancy or planning pregnancy", "Severe liver problems"], interactions: ["Potassium supplements and salt substitutes can raise potassium too high", "Painkillers like ibuprofen can reduce its effect and strain the kidneys", "Lithium levels may rise"],
+  people_say: null, experience_ids: [], official_plain: "Demo data: the official US label says telmisartan treats high blood pressure and lowers heart risk, carries a serious warning against use in pregnancy, and lists interactions with lithium, painkillers and potassium.", bottom_line: "Demo data: an effective, widely used BP medicine; avoid in pregnancy and check with your doctor before adding painkillers or potassium.", confidence: "high", open_questions: [] };
+
+const pick = (set, body) => {
+  if (set === "assess" && /Telma/.test(body)) return telmaAssess;
+  if (set === "write_answer" && /Telmisartan/.test(body)) return telmaWrite;
+  if (set === "explain_topic" && /"fda_label":\{/.test(body)) return drugDeep;
+  return null;
+};
 const tools = { assess, write_answer: write, explain_topic: deep, record_findings: { en: ex, hi: ex, bn: ex } };
 
 /* ---------- research APIs ---------- */
@@ -146,8 +178,20 @@ http.createServer((req, res) => {
     if (req.method === "GET" && research(req.url, res)) return;
     const parsed = JSON.parse(body || "{}");
     const name = parsed.tool_choice?.name;
+    if (!name) { // plain chat message
+      const reply = /Hindi/.test(parsed.system || "") ? "• पालक, दाल और गुड़ में आयरन होता है (डेमो)।" : "• Spinach, lentils and jaggery are rich in iron (chat reply (demo)).";
+      res.writeHead(200, { "Content-Type": "text/event-stream" });
+      const ev = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      ev("message_start", { type: "message_start", message: { id: "m", type: "message", role: "assistant", model: parsed.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+      ev("content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } });
+      ev("content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: reply } });
+      ev("content_block_stop", { type: "content_block_stop", index: 0 });
+      ev("message_delta", { type: "message_delta", delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 5 } });
+      ev("message_stop", { type: "message_stop" });
+      return res.end();
+    }
     const set = tools[name];
-    const input = set ? set[L(body)] : {};
+    const input = pick(name, body) ?? (set ? set[L(body)] : {});
     console.log(`[mock] ${name ?? req.url} ${L(body)}`);
     res.writeHead(200, { "Content-Type": "text/event-stream" });
     const ev = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);

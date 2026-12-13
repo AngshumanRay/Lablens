@@ -14,7 +14,7 @@ function View() {
   useEffect(() => { db.get("answers", id).then((x) => setS(x ?? null)).catch(() => setS(null)); }, [id]);
   if (s === undefined) return <p className="muted">{t("common.loading")}</p>;
   if (s === null) return <p>{t("rep.not_found")}</p>;
-  return <AnswerView answer={s.answer} onNew={() => router.push("/")} />;
+  return <AnswerView answer={s.answer} saved={s} onNew={() => router.push("/")} />;
 }
 
 export default function Page() {

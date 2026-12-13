@@ -335,4 +335,22 @@ export const en = {
   "err.need_basics": "Please add age and sex first. They change what results mean (for example, normal haemoglobin is different for women and men).",
   "ask.sources": "Answers are checked live against the world's leading medical evidence: PubMed (The Lancet, NEJM, BMJ, JAMA and more), Cochrane reviews, ClinicalTrials.gov, the US National Institutes of Health and the US FDA, with links to WHO guidance. For information only, not a diagnosis.",
   "ask.translating": "Showing your answer in English…",
+
+  // follow-up chat & history
+  "chat.title": "Ask a follow-up question",
+  "chat.ph": "e.g. Which foods are rich in iron? Is it safe in pregnancy?",
+  "chat.send": "Send",
+  "chat.you": "You",
+  "chat.emergency": "Your message mentions a possible emergency. Call 112 (India) or 999 (Bangladesh) now, or go to the nearest emergency department.",
+  "hist.nav": "History",
+  "hist.title": "Your saved conversations",
+  "hist.empty": "Nothing saved yet. Your questions, answers and follow-ups will appear here automatically.",
+  "hist.local": "Saved only on this device. Nobody else can see them. Use Family & settings to back them up.",
+  "hist.delete": "Delete",
+  "hist.delete_again": "Tap again to delete",
+  "hist.messages": "{n} messages",
+  "copy.doctor": "Copy summary for your doctor",
+  "copy.done": "Copied. Paste it into WhatsApp, email or your notes.",
+  "copy.manual": "Select all the text below and copy it:",
+  "saved.note": "Saved to history",
 } as const;

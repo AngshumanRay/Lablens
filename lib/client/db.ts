@@ -40,7 +40,12 @@ export interface Medicine {
 }
 
 export interface DoseLog { id: string; medId: string; profileId: string; date: string; time: string; takenAt: string }
-export interface SavedAnswer { id: string; profileId: string; savedAt: string; answer: Answer }
+export interface SavedAnswer {
+  id: string; profileId: string; savedAt: string; answer: Answer;
+  question?: string; age?: string; sex?: string; pregnant?: boolean;
+  turns?: { role: "user" | "assistant"; content: string }[];
+  updatedAt?: string;
+}
 export interface Question { id: string; profileId: string; text: string; createdAt: string; done: boolean }
 
 type Stores = { profiles: Profile; reports: SavedReport; meds: Medicine; doses: DoseLog; vitals: VitalEntry; questions: Question; answers: SavedAnswer };

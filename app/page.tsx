@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Answer } from "@/lib/agents/ask-types";
-import { ageOf, db, uid, useActiveProfile, useStore } from "@/lib/client/db";
+import { ageOf, db, uid, useActiveProfile, useStore, type SavedAnswer } from "@/lib/client/db";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Key } from "@/lib/i18n/dict";
 import AnswerView from "@/components/AnswerView";
@@ -12,7 +12,7 @@ const STAGES = ["read", "think", "research", "write"] as const;
 const EXAMPLES: Key[] = ["ask.ex1", "ask.ex4", "ask.ex3", "ask.ex2"];
 const BASIC_KEY = "lablens_basic";
 
-type Phase = { kind: "idle" } | { kind: "running"; stage: string } | { kind: "done"; answer: Answer } | { kind: "error"; code: string };
+type Phase = { kind: "idle" } | { kind: "running"; stage: string } | { kind: "done"; answer: Answer; saved: SavedAnswer | null } | { kind: "error"; code: string };
 
 export default function Ask() {
   const { t, lang } = useI18n();
@@ -91,8 +91,9 @@ export default function Ask() {
           if (ev.type === "error") throw new Error(ev.message);
           if (ev.type === "result") {
             const answer = ev.data as Answer;
-            await db.put("answers", { id: uid(), profileId: profile?.id ?? "", savedAt: new Date().toISOString(), answer }).catch(() => undefined);
-            setPhase({ kind: "done", answer });
+            const rec: SavedAnswer = { id: uid(), profileId: profile?.id ?? "", savedAt: new Date().toISOString(), answer, question, age, sex, pregnant, turns: [] };
+            const ok = await db.put("answers", rec).then(() => true).catch(() => false);
+            setPhase({ kind: "done", answer, saved: ok ? rec : null });
             return;
           }
         }
@@ -107,6 +108,7 @@ export default function Ask() {
     return (
       <AnswerView
         answer={phase.answer}
+        saved={phase.saved}
         onNew={() => { setPhase({ kind: "idle" }); setText(""); setFiles([]); }}
         onRefine={(extra) => { const q = `${text}\n\n${extra}`.trim(); setText(q); run(q); }}
       />

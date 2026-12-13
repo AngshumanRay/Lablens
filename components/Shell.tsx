@@ -47,6 +47,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="brand" aria-label="LabLens Bio"><Mark /> <span>LabLens <b className="bio">Bio</b></span><small className="tagline">{t("brand.tagline")}</small></Link>
         <div className="header-right">
           <LangSwitcher />
+          <Link href="/history" className="hist" aria-label={t("hist.nav")}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg>
+            <span>{t("hist.nav")}</span>
+          </Link>
           <Link href="/emergency" className="sos-link">{t("nav.emergency")}</Link>
         </div>
       </header>
