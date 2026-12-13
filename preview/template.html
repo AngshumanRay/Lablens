@@ -153,6 +153,48 @@ ol,ul{padding-left:22px}li{margin:5px 0}
 .hdel{border:0;border-left:1px solid var(--line);background:none;padding:0 14px;cursor:pointer;color:var(--muted);font-size:.85rem}
 .hdel.arm{color:#fff;background:var(--act);border-radius:0 16px 16px 0}
 @media(max-width:400px){.brand small{display:none}.brand span{white-space:nowrap}}
+/* tabs between Ask and the library */
+.tabs2{display:flex;gap:6px;margin:14px 0 0;border-bottom:1px solid var(--line)}
+.tabs2 button{border:0;background:none;padding:10px 4px;margin-right:14px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;font-size:1rem}
+.tabs2 button.on{color:var(--ink);border-bottom-color:var(--haldi)}
+/* library */
+.search{display:flex;gap:8px;border:1.5px solid var(--ink);border-radius:999px;padding:5px 5px 5px 16px;box-shadow:5px 5px 0 var(--haldi);margin:8px 0 6px}
+.search input{flex:1;border:0;outline:0;font-size:16px;background:transparent;min-width:0}
+.lib-h{font-size:1.05rem;margin:26px 0 10px}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.chiprow button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:.93rem}
+.chiprow button:hover{border-color:var(--ink)}
+.chiprow button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goals button{background:var(--haldi-soft);border-color:transparent;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-top:10px}
+.card2{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.card2:hover{border-color:var(--ink)}
+.card2 b{font-size:1rem}
+.card2 span{font-size:.82rem;color:var(--muted)}
+/* item page */
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.kindtag{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft)}
+.kindtag.rx{background:var(--act-soft);color:var(--act)}
+.aka{color:var(--muted);font-size:.92rem;margin:2px 0 0}
+.oneline{font-size:1.15rem;font-weight:600;margin:14px 0 4px}
+.evid{display:grid;gap:6px;margin-top:10px}
+.erow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.grade{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.25rem;color:#fff}
+.g-A{background:#1f7a46}.g-B{background:#6a9a1c}.g-C{background:#c88a00}.g-D{background:#9a968c}
+.egoal{font-weight:600;line-height:1.3}
+.enote{display:block;font-size:.85rem;color:var(--muted);font-weight:400}
+.eff{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.eff .arrow{border-radius:999px;padding:2px 9px}
+.eff .improves{background:var(--ok-soft);color:var(--ok)}.eff .no_effect{background:var(--soft);color:var(--muted)}.eff .worsens{background:var(--act-soft);color:var(--act)}.eff .mixed{background:var(--haldi-soft);color:#8a5a00}
+.sizebar{display:flex;gap:2px}.sizebar i{width:12px;height:6px;border-radius:3px;background:var(--line)}.sizebar i.on{background:var(--ink)}
+.legend{font-size:.85rem;margin-top:8px}
+.legend summary{font-weight:600}
+.legend p{margin:6px 0;display:flex;gap:8px;align-items:center}
+.legend .grade{width:24px;height:24px;border-radius:7px;font-size:.85rem;flex:none}
+.myth{border-left:3px solid var(--haldi);padding:4px 0 4px 12px;margin:10px 0}
+.myth b{display:block}
+.rxnote{background:var(--act-soft);border-radius:12px;padding:10px 14px;font-weight:600;margin-top:12px}
+.ranked{display:grid;gap:8px;margin-top:10px}
 footer{max-width:760px;margin:0 auto;padding:8px 18px 40px;color:var(--muted);font-size:.85rem}
 </style>
 </head>
@@ -562,6 +604,177 @@ function doctorText() {
   return L.join("\n");
 }
 
+/* ---------- Drugs & supplements library ---------- */
+const CATS = {
+  vitamins: ["Vitamin D", "Vitamin B12", "Folate (folic acid)", "Vitamin C", "Vitamin E", "Vitamin A", "Vitamin K2", "B-complex"],
+  minerals: ["Iron", "Calcium", "Magnesium", "Zinc", "Iodine", "Selenium", "Potassium"],
+  herbs: ["Ashwagandha", "Turmeric / curcumin (haldi)", "Tulsi (holy basil)", "Giloy (Tinospora)", "Brahmi (Bacopa)", "Shatavari", "Triphala", "Moringa", "Fenugreek (methi)", "Garlic", "Ginger", "Amla"],
+  proteins: ["Whey protein", "Creatine", "L-theanine", "Glycine", "Collagen"],
+  others: ["Omega-3 fish oil", "Flaxseed", "Probiotics", "Melatonin", "Coenzyme Q10", "Psyllium husk (isabgol)"],
+  medicines: ["Paracetamol (Dolo, Crocin)", "Metformin", "Telmisartan", "Amlodipine", "Atorvastatin", "Levothyroxine (Thyronorm)", "Pantoprazole", "Cetirizine", "Azithromycin", "Ibuprofen"],
+};
+const GOALS = ["sleep", "stress", "energy", "immunity", "sugar", "bp", "heart", "joints", "hair", "gut", "memory", "muscle", "pcos", "weight"];
+const GOAL_EN = { sleep: "better sleep", stress: "stress and anxiety", energy: "energy and fatigue", immunity: "immunity and fewer infections", sugar: "blood sugar control", bp: "blood pressure", heart: "cholesterol and heart health", joints: "joints and bones", hair: "hair and skin", gut: "gut health and digestion", memory: "memory and focus", muscle: "muscle and strength", pcos: "PCOS and women's hormonal health", weight: "weight management" };
+const GRADES = ["A", "B", "C", "D"];
+const lib = { cat: "herbs", query: "", item: null, data: null, goal: null, goalData: null, loading: false, error: "" };
+const RECENT_KEY = "llb_lib_recent";
+const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) { return []; } };
+const pushRecent = (n) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([n, ...recent().filter((x) => x !== n)].slice(0, 8))); } catch (e) {} };
+
+function itemPrompt(name) {
+  return `${LANG_RULE(lang)}
+You are the drugs and supplements reference of LabLens Bio, for people with no medical training in India and Bangladesh. Describe "${name}" honestly from established medical evidence.
+Evidence grades: A = consistent results from several randomised trials or meta-analyses in people; B = some good trials, mostly consistent; C = small, early or mixed human studies; D = little or no human evidence (animal/lab only, or tradition).
+Include goals people commonly use it for even when the evidence is weak or shows no effect, so people are not misled. 4-10 evidence rows, strongest first.
+Do NOT invent study titles, authors or exact figures. For a prescription medicine: never give doses; explain what it treats and how it works; "amounts_in_studies" must be null. For a supplement: "amounts_in_studies" may state the ranges research has used, as facts about studies, not advice.
+If "${name}" is not a real drug or supplement, set "not_found": true.
+Reply with ONLY this JSON:
+{"not_found":false,"name":"","kind":"vitamin|mineral|herb|supplement|medicine|other","prescription":false,"also_known_as":["brand or Indian names"],"one_line":"","what_it_is":"2-3 sentences","main_uses":[""],
+"evidence":[{"goal":"","grade":"A|B|C|D","effect":"improves|no_effect|worsens|mixed","size":"small|moderate|large|unclear","note":"one short line"}],
+"how_taken":{"forms":[""],"amounts_in_studies":null,"timing":""},
+"safety":{"common":[""],"serious":[""],"avoid_if":[""],"pregnancy":"","interactions":[""]},
+"buying_tips":["for supplements in India: e.g. FSSAI licence, third-party tested; empty for medicines"],"myths":[{"myth":"","fact":""}],"bottom_line":"","confidence":"high|medium|low"}
+Remember: ${LANG_RULE(lang)}`;
+}
+function goalPrompt(goal) {
+  return `${LANG_RULE(lang)}
+You are the drugs and supplements reference of LabLens Bio for people in India and Bangladesh. List 8-12 supplements, herbs or nutrients people use for ${GOAL_EN[goal]}, ranked by the strength of human evidence, INCLUDING popular ones that research shows do not work.
+Grades: A = several randomised trials or meta-analyses agree; B = some good trials; C = small or mixed studies; D = little or no human evidence. No doses. No invented studies.
+Reply with ONLY a JSON array: [{"name":"English name (Indian name if common)","kind":"vitamin|mineral|herb|supplement|other","grade":"A|B|C|D","effect":"improves|no_effect|worsens|mixed","size":"small|moderate|large|unclear","why":"one short line"}]
+Remember: ${LANG_RULE(lang)}`;
+}
+const itemText = (d) => [d.one_line, d.what_it_is, d.bottom_line, ...(d.evidence || []).map((e) => e.note)].join(" ");
+
+async function openItem(name) {
+  if (!sample) { lib.error = t("pv.unavailable"); return render(); }
+  lib.item = name; lib.data = null; lib.loading = true; lib.error = ""; state.view = "item"; render(); window.scrollTo(0, 0);
+  pushRecent(name);
+  const forName = name, forLang = lang;
+  try {
+    let d = await sample.json(itemPrompt(name), { cache: { gcTime: 86400000 } });
+    if (d && !d.not_found && !scriptOk(itemText(d), forLang)) d = await translateJson(d, forLang);
+    if (lib.item !== forName || lang !== forLang) return;
+    lib.data = d && typeof d === "object" ? d : null;
+    if (!lib.data) lib.error = t("err.generic");
+  } catch (e) {
+    if (lib.item !== forName) return;
+    lib.error = e && e.code === "not_granted" ? t("pv.not_granted") : e && e.code === "rate_limited" ? t("pv.rate") : t("err.generic");
+  }
+  lib.loading = false; render();
+}
+async function openGoal(goal) {
+  if (!sample) { lib.error = t("pv.unavailable"); return render(); }
+  lib.goal = goal; lib.goalData = null; lib.loading = true; lib.error = ""; state.view = "goal"; render(); window.scrollTo(0, 0);
+  const forGoal = goal, forLang = lang;
+  try {
+    let d = await sample.json(goalPrompt(goal), { cache: { gcTime: 86400000 } });
+    if (Array.isArray(d) && !scriptOk(d.map((x) => x.why).join(" "), forLang)) d = await translateJson(d, forLang);
+    if (lib.goal !== forGoal || lang !== forLang) return;
+    lib.goalData = Array.isArray(d) ? d.sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade)) : null;
+    if (!lib.goalData) lib.error = t("err.generic");
+  } catch (e) { if (lib.goal === forGoal) lib.error = e && e.code === "not_granted" ? t("pv.not_granted") : t("err.generic"); }
+  lib.loading = false; render();
+}
+
+function tabsHtml(active) {
+  return `<div class="tabs2" role="tablist"><button role="tab" data-tab="ask" class="${active === "ask" ? "on" : ""}" aria-selected="${active === "ask"}">${esc(t("lib.tab_ask"))}</button><button role="tab" data-tab="lib" class="${active === "lib" ? "on" : ""}" aria-selected="${active === "lib"}">${esc(t("lib.tab_lib"))}</button></div>`;
+}
+function bindTabs() {
+  app.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { const q = document.getElementById("q"); if (q) state.text = q.value; state.view = b.dataset.tab === "lib" ? "lib" : (state.answer ? "answer" : "ask"); render(); }));
+}
+const gradeBadge = (g) => `<span class="grade g-${GRADES.includes(g) ? g : "D"}" aria-label="${esc(t("lib.grade") + " " + g)}">${esc(GRADES.includes(g) ? g : "D")}</span>`;
+function effectHtml(e) {
+  const eff = ["improves", "no_effect", "worsens", "mixed"].includes(e.effect) ? e.effect : "mixed";
+  const n = { small: 1, moderate: 2, large: 3 }[e.size] || 0;
+  return `<span class="eff"><span class="arrow ${eff}">${esc(t("lib.eff." + eff))}</span>${n ? `<span class="sizebar" aria-label="${esc(t("lib.size." + e.size))}">${[1, 2, 3].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>` : ""}</span>`;
+}
+const legendHtml = () => `<details class="legend"><summary>${esc(t("lib.grades_title"))}</summary>${GRADES.map((g) => `<p>${gradeBadge(g)}<span>${esc(t("lib.grade." + g))}</span></p>`).join("")}<p class="muted">${esc(t("lib.size_note"))}</p></details>`;
+
+function renderLib() {
+  const cats = Object.keys(CATS), rec = recent();
+  app.innerHTML = `${tabsHtml("lib")}
+  <h1 class="title" style="font-size:clamp(1.9rem,6vw,2.8rem)">${esc(t("lib.title"))}</h1>
+  <p class="sub">${esc(t("lib.sub"))}</p>
+  ${lib.error ? `<div class="alert">${esc(lib.error)}</div>` : ""}
+  <form class="search" id="sf" role="search"><input id="sq" aria-label="${esc(t("lib.search_ph"))}" placeholder="${esc(t("lib.search_ph"))}" value="${esc(lib.query)}"><button class="go" type="submit">${esc(t("lib.search"))}</button></form>
+  <h2 class="lib-h">${esc(t("lib.by_goal"))}</h2>
+  <div class="chiprow goals">${GOALS.map((g) => `<button data-goal="${g}">${esc(t("lib.goal." + g))}</button>`).join("")}</div>
+  <h2 class="lib-h">${esc(t("lib.browse"))}</h2>
+  <div class="chiprow">${cats.map((c) => `<button data-cat="${c}" class="${lib.cat === c ? "on" : ""}">${esc(t("lib.cat." + c))}</button>`).join("")}</div>
+  <div class="cards">${CATS[lib.cat].map((n) => `<button class="card2" data-item="${esc(n)}"><b>${esc(n)}</b><span>${esc(t("lib.cat." + lib.cat))}</span></button>`).join("")}</div>
+  ${rec.length ? `<h2 class="lib-h">${esc(t("lib.recent"))}</h2><div class="chiprow">${rec.map((n) => `<button data-item="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+  <p class="small muted" style="margin-top:24px">${esc(t("lib.note"))}</p>`;
+  bindTabs();
+  app.querySelector("#sf").onsubmit = (e) => { e.preventDefault(); const v = app.querySelector("#sq").value.trim(); lib.query = v; if (v.length >= 2) openItem(v.slice(0, 80)); };
+  app.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => { lib.cat = b.dataset.cat; render(); }));
+  app.querySelectorAll("[data-item]").forEach((b) => (b.onclick = () => openItem(b.dataset.item)));
+  app.querySelectorAll("[data-goal]").forEach((b) => (b.onclick = () => openGoal(b.dataset.goal)));
+}
+
+function libLinks(name, isDrug) {
+  const q = encodeURIComponent(name.replace(/\(.*?\)/g, "").trim() || name), L = [];
+  if (isDrug) L.push(["DailyMed (FDA label)", `https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}`], ["MedlinePlus", `https://medlineplus.gov/search/?query=${q}`]);
+  else L.push(["Examine.com", `https://examine.com/search/?q=${q}`], ["NIH Office of Dietary Supplements", `https://ods.od.nih.gov/search.aspx?q=${q}`]);
+  L.push(["PubMed", `https://pubmed.ncbi.nlm.nih.gov/?term=${q}&filter=pubt.meta-analysis&filter=pubt.systematicreview`], ["Cochrane Library", `https://www.cochranelibrary.com/search?q=${q}`], ["ClinicalTrials.gov", `https://clinicaltrials.gov/search?intr=${q}`], ["WHO", `https://www.who.int/publications/b/search?term=${q}`]);
+  return `<div class="links">${L.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)} ↗</a>`).join("")}</div>`;
+}
+
+function renderItem() {
+  const d = lib.data;
+  let body = "";
+  if (lib.loading) body = `<div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><p>${esc(t("lib.loading"))}</p>`;
+  else if (lib.error) body = `<div class="alert">${esc(lib.error)}</div>`;
+  else if (!d || d.not_found) body = `<div class="alert warn">${esc(t("lib.not_found"))}</div>`;
+  else {
+    const isDrug = d.kind === "medicine" || d.prescription === true;
+    const ev = (d.evidence || []).slice().sort((a, b) => GRADES.indexOf(a.grade) - GRADES.indexOf(b.grade));
+    const s = d.safety || {}, h = d.how_taken || {};
+    body = `
+    <div class="item-top"><div><h1 class="head" style="margin:0">${esc(d.name || lib.item)}</h1>${(d.also_known_as || []).length ? `<p class="aka">${esc(t("lib.aka"))}: ${esc(d.also_known_as.join(", "))}</p>` : ""}</div>
+      <span class="kindtag${d.prescription ? " rx" : ""}">${esc(t("lib.kind." + (["vitamin", "mineral", "herb", "supplement", "medicine"].includes(d.kind) ? d.kind : "other")))}${d.prescription ? " · " + esc(t("lib.rx")) : ""}</span></div>
+    ${d.prescription ? `<div class="rxnote">${esc(t("lib.rx_note"))}</div>` : ""}
+    <p class="oneline">${esc(d.one_line)}</p><p>${esc(d.what_it_is)}</p>
+    <div class="bl ${["high", "medium", "low"].includes(d.confidence) ? d.confidence : "medium"}"><span class="small">${esc(t("deep.bottom"))}</span><p>${esc(d.bottom_line)}</p></div>
+    ${ev.length ? `<section class="block"><h2>${esc(t("lib.evidence_title"))}</h2><p class="small muted">${esc(t("lib.evidence_sub"))}</p><div class="evid">${ev.map((e) => `<div class="erow">${gradeBadge(e.grade)}<span class="egoal">${esc(e.goal)}<span class="enote">${esc(e.note)}</span></span>${effectHtml(e)}</div>`).join("")}</div>${legendHtml()}</section>` : ""}
+    ${(d.main_uses || []).length ? `<section class="block"><h2>${esc(t("lib.uses"))}</h2>${list(d.main_uses)}</section>` : ""}
+    <section class="block"><h2>${esc(t("lib.how"))}</h2>
+      ${(h.forms || []).length ? `<p><b>${esc(t("lib.forms"))}:</b> ${esc(h.forms.join(", "))}</p>` : ""}
+      ${!isDrug && h.amounts_in_studies ? `<p><b>${esc(t("deep.amounts"))}:</b> ${esc(h.amounts_in_studies)}</p><p class="small muted">${esc(t("deep.amounts_note"))}</p>` : ""}
+      ${h.timing ? `<p><b>${esc(t("lib.timing"))}:</b> ${esc(h.timing)}</p>` : ""}
+      ${isDrug ? `<p class="small muted">${esc(t("lib.no_doses"))}</p>` : ""}
+    </section>
+    <section class="block safety"><h2>${esc(t("deep.safety"))}</h2>
+      ${(s.common || []).length ? `<b>${esc(t("lib.common"))}</b>${list(s.common)}` : ""}
+      ${(s.serious || []).length ? `<b>${esc(t("lib.serious"))}</b>${list(s.serious)}` : ""}
+      ${(s.avoid_if || []).length ? `<b>${esc(t("deep.avoid_if"))}</b>${list(s.avoid_if)}` : ""}
+      ${s.pregnancy ? `<b>${esc(t("lib.pregnancy"))}</b><p>${esc(s.pregnancy)}</p>` : ""}
+      ${(s.interactions || []).length ? `<b>${esc(t("deep.interactions"))}</b>${list(s.interactions)}` : ""}
+    </section>
+    ${!isDrug && (d.buying_tips || []).length ? `<section class="block"><h2>${esc(t("lib.buying"))}</h2>${list(d.buying_tips)}</section>` : ""}
+    ${(d.myths || []).length ? `<section class="block"><h2>${esc(t("lib.myths"))}</h2>${d.myths.map((m) => `<div class="myth"><b>${esc(t("lib.myth"))}: ${esc(m.myth)}</b>${esc(t("lib.fact"))}: ${esc(m.fact)}</div>`).join("")}</section>` : ""}
+    <section class="block"><h2>${esc(t("deep.read_more"))}</h2>${libLinks(lib.item, isDrug)}</section>
+    <div class="tools"><button class="go" id="askAbout">${esc(t("lib.ask_about", { name: d.name || lib.item }))}</button></div>
+    <p class="small muted block">${esc(t("pv.research_note"))}</p>`;
+  }
+  app.innerHTML = `${tabsHtml("lib")}<button class="back" id="bk">← ${esc(t("lib.back"))}</button>${body}`;
+  bindTabs();
+  app.querySelector("#bk").onclick = () => { state.view = lib.goal && lib.goalData ? "goal" : "lib"; lib.error = ""; render(); };
+  const ab = app.querySelector("#askAbout");
+  if (ab) ab.onclick = () => { state.text = t("lib.ask_seed", { name: (lib.data && lib.data.name) || lib.item }); state.view = "ask"; state.answer = null; render(); const q = document.getElementById("q"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } };
+}
+
+function renderGoal() {
+  const g = lib.goal;
+  let body = "";
+  if (lib.loading) body = `<div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><p>${esc(t("lib.loading"))}</p>`;
+  else if (lib.error) body = `<div class="alert">${esc(lib.error)}</div>`;
+  else body = `<div class="ranked">${(lib.goalData || []).map((x) => `<button class="erow" style="cursor:pointer;text-align:left" data-item="${esc(x.name)}">${gradeBadge(x.grade)}<span class="egoal">${esc(x.name)}<span class="enote">${esc(x.why)}</span></span>${effectHtml(x)}</button>`).join("")}</div>${legendHtml()}<p class="small muted block">${esc(t("pv.research_note"))}</p>`;
+  app.innerHTML = `${tabsHtml("lib")}<button class="back" id="bk">← ${esc(t("lib.back"))}</button><h1 class="head">${esc(t("lib.goal_title", { goal: t("lib.goal." + g) }))}</h1><p class="small muted">${esc(t("lib.goal_sub"))}</p>${body}`;
+  bindTabs();
+  app.querySelector("#bk").onclick = () => { state.view = "lib"; lib.goal = null; render(); };
+  app.querySelectorAll("[data-item]").forEach((b) => (b.onclick = () => openItem(b.dataset.item)));
+}
+
 /* ---------- views ---------- */
 function render() {
   document.documentElement.lang = lang;
@@ -575,12 +788,15 @@ function render() {
   if (state.view === "answer") return renderAnswer();
   if (state.view === "sos") return renderSos();
   if (state.view === "history") return renderHistory();
+  if (state.view === "lib") return renderLib();
+  if (state.view === "item") return renderItem();
+  if (state.view === "goal") return renderGoal();
   renderAsk();
 }
 
 function renderAsk() {
-  app.innerHTML = `
-  <p class="note">${esc(t("pv.banner"))}</p>
+  app.innerHTML = `${tabsHtml("ask")}
+  <p class="note" style="margin-top:12px">${esc(t("pv.banner"))}</p>
   <h1 class="title">${esc(t("ask.title"))}</h1>
   <p class="sub">${esc(t("ask.sub"))}</p>
   ${state.error ? `<div class="alert" role="alert">${esc(state.error)}</div>` : ""}
@@ -598,6 +814,7 @@ function renderAsk() {
   </form>
   <div class="ex">${["ask.ex1", "ask.ex4", "ask.ex3", "ask.ex2"].map((k) => `<button type="button" data-ex="${k}">${esc(t(k))}</button>`).join("")}</div>
   <p class="small muted" style="margin-top:24px">${esc(t("ask.foot"))}</p>`;
+  bindTabs();
   const q = app.querySelector("#q"), go = app.querySelector("#go");
   const sync = () => { go.disabled = !(q.value.trim().length >= 3 || state.files.length); };
   q.oninput = () => { state.text = q.value; sync(); }; sync();
@@ -722,6 +939,8 @@ document.querySelectorAll("#langs button").forEach((b) => (b.onclick = () => {
   if (chatCtl) chatCtl.abort();
   lang = b.dataset.l; try { localStorage.setItem("llb_lang", lang); } catch (e) {}
   const q = document.getElementById("q"); if (q) state.text = q.value;
+  if (state.view === "item" && lib.item) return openItem(lib.item);
+  if (state.view === "goal" && lib.goal) return openGoal(lib.goal);
   render();
 }));
 document.getElementById("histBtn").onclick = () => { const q = document.getElementById("q"); if (q) state.text = q.value; state.view = "history"; render(); };
