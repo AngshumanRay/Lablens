@@ -3,7 +3,8 @@ import { medlinePlus, odsFactSheet, readMoreLinks, type OfficialSummary } from "
 import { searchTrials, type Trial } from "../sources/trials";
 import { fdaLabel, type DrugLabel } from "../sources/fda";
 import { findExperiences } from "../store/experiences";
-import { S, structuredCall } from "./claude";
+import { S, structuredCall, translateJson } from "./claude";
+import { languageRule, scriptOk } from "../i18n/script";
 import { bestPapers } from "./evidence";
 import type { EvidenceSource, ExperienceDigest } from "./types";
 import type { DeepDive } from "./ask-types";
@@ -66,7 +67,7 @@ export async function deepDive(input: DeepInput): Promise<DeepDive> {
   const sources: EvidenceSource[] = papers.map((p, i) => ({ ...p, id: `E${i + 1}`, topic: input.topic }));
 
   const out = await structuredCall<Omit<DeepDive, "topic" | "kind" | "sources" | "trials" | "official" | "label" | "experiences" | "links" | "warnings">>({
-    system: SYSTEM,
+    system: `${languageRule(AI_LANGUAGE[input.lang])}\n\n${SYSTEM}\n\n${languageRule(AI_LANGUAGE[input.lang])}`,
     content: [{ type: "text", text: JSON.stringify({
       output_language: AI_LANGUAGE[input.lang],
       topic: input.topic, kind: input.kind, context: input.context,
@@ -81,6 +82,10 @@ export async function deepDive(input: DeepInput): Promise<DeepDive> {
     schema,
     maxTokens: 12000,
   });
+
+  let text = out;
+  if (!scriptOk([out.overview, out.bottom_line, ...(out.key_points ?? [])].join(" "), input.lang)) text = await translateJson(out, AI_LANGUAGE[input.lang]);
+  Object.assign(out, text);
 
   // Citation guard: drop study cards and experience references that do not match supplied material
   const ids = new Set(sources.map((s) => s.id));

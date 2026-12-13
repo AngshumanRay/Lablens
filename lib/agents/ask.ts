@@ -4,7 +4,8 @@ import { emergencyPhrases } from "../health/emergency-text";
 import { normaliseLikelihoods } from "../health/likelihood";
 import { AI_LANGUAGE, type Lang } from "../i18n/langs";
 import { CodedError } from "../errors";
-import { S, structuredCall } from "./claude";
+import { S, structuredCall, translateJson } from "./claude";
+import { languageRule, scriptOk } from "../i18n/script";
 import { bestPapers, grade, studyCounts, type Paper } from "./evidence";
 import { extractFindings } from "./extract";
 import { findRedFlags } from "./redflags";
@@ -110,7 +111,7 @@ export async function ask(input: AskInput, emit: Emit): Promise<Answer> {
     ...(extraction?.findings.filter((f) => f.flag !== "normal").map((f) => f.standard_name) ?? []),
   ]);
   const raw = await structuredCall<RawAssess>({
-    system: `${ASSESS_SYSTEM}\n\nClinical reference notes:\n${skills || "none"}`,
+    system: `${languageRule(language)}\n\n${ASSESS_SYSTEM}\n\nClinical reference notes:\n${skills || "none"}\n\n${languageRule(language)}`,
     content: [{ type: "text", text: JSON.stringify({
       output_language: language,
       person: input.profile,
@@ -157,7 +158,7 @@ export async function ask(input: AskInput, emit: Emit): Promise<Answer> {
   // 5. Evidence-grounded verdicts and the plain-language summary
   emit("write");
   const final = await structuredCall<{ headline: string; summary: string; helpers: { name_en: string; verdict: Verdict; summary: string; caution: string; source_ids: string[] }[] }>({
-    system: FINAL_SYSTEM,
+    system: `${languageRule(language)}\n\n${FINAL_SYSTEM}\n\n${languageRule(language)}`,
     content: [{ type: "text", text: JSON.stringify({
       output_language: language,
       their_words: input.question,
@@ -170,6 +171,21 @@ export async function ask(input: AskInput, emit: Emit): Promise<Answer> {
     schema: finalSchema,
     maxTokens: 8000,
   });
+
+  // 5b. Strict language: if any text drifted into another language, translate it (never numbers or enums)
+  let assessed = raw;
+  if (!scriptOk([raw.urgency_reason, ...(raw.next_steps ?? []), ...(raw.understood ?? [])].join(" "), input.lang)) {
+    assessed = await translateJson(raw, language);
+  }
+  let written = final;
+  if (!scriptOk([final.headline, final.summary, ...(final.helpers ?? []).map((h) => h.summary)].join(" "), input.lang)) {
+    written = await translateJson(final, language);
+  }
+  Object.assign(raw, { urgency_reason: assessed.urgency_reason, understood: assessed.understood, next_steps: assessed.next_steps, ask_doctor: assessed.ask_doctor, clarify: assessed.clarify });
+  raw.possibilities?.forEach((p, i) => { const q = assessed.possibilities?.[i]; if (q) Object.assign(p, { name: q.name, why_for: q.why_for, why_against: q.why_against, confirm_with: q.confirm_with }); });
+  raw.helpers?.forEach((h, i) => { const q = assessed.helpers?.[i]; if (q) Object.assign(h, { name: q.name, for_what: q.for_what }); });
+  Object.assign(final, { headline: written.headline, summary: written.summary });
+  final.helpers?.forEach((h, i) => { const q = written.helpers?.[i]; if (q) Object.assign(h, { summary: q.summary, caution: q.caution }); });
 
   // 6. Deterministic post-processing: likelihood maths, evidence strength, citations, urgency floor
   const { rows, other } = normaliseLikelihoods(possibilitiesRaw);

@@ -78,3 +78,13 @@ test("every static t(\"…\") key used in the code exists", () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test("script check enforces the selected language", async () => {
+  const { scriptOk } = await import("../lib/i18n/script");
+  assert.equal(scriptOk("Your ferritin is low (8 ng/mL). See a doctor this week.", "en"), true);
+  assert.equal(scriptOk("आपका फ़ेरिटिन कम है। इस हफ़्ते डॉक्टर को दिखाएँ।", "en"), false);
+  assert.equal(scriptOk("आपका फ़ेरिटिन (ferritin) कम है, HbA1c 6.1%। डॉक्टर को दिखाएँ।", "hi"), true);
+  assert.equal(scriptOk("Your ferritin is low. See a doctor this week.", "hi"), false);
+  assert.equal(scriptOk("আপনার ফেরিটিন কম। এই সপ্তাহে ডাক্তার দেখান।", "bn"), true);
+  assert.equal(scriptOk("आपका फ़ेरिटिन कम है।", "bn"), false);
+});

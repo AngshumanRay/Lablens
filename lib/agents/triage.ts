@@ -1,3 +1,4 @@
+import { languageRule } from "../i18n/script";
 import { S, structuredCall } from "./claude";
 
 export type Urgency = "emergency" | "today" | "soon" | "self_care";
@@ -57,7 +58,7 @@ Rules:
 
 export async function triage(input: TriageInput): Promise<TriageResult> {
   const out = await structuredCall<TriageResult>({
-    system: SYSTEM,
+    system: `${languageRule(input.language)}\n\n${SYSTEM}\n\n${languageRule(input.language)}`,
     content: [{ type: "text", text: `Write in: ${input.language}\n\n${JSON.stringify({ ...input, language: undefined })}` }],
     toolName: "give_guidance",
     toolDescription: "Return care guidance for the described symptoms.",

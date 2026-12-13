@@ -1,4 +1,5 @@
 import type { IngestedPart } from "../ingest";
+import { languageRule } from "../i18n/script";
 import { S, structuredCall, type ContentBlock } from "./claude";
 import { partsToContent } from "./extract";
 
@@ -80,7 +81,7 @@ export async function explainMedicines(opts: {
     },
   ];
   const out = await structuredCall<MedicineReport>({
-    system: SYSTEM,
+    system: `${languageRule(opts.language)}\n\n${SYSTEM}\n\n${languageRule(opts.language)}`,
     content,
     toolName: "explain_medicines",
     toolDescription: "Return an explanation of each medicine and any interactions.",

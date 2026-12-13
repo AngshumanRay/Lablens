@@ -334,4 +334,5 @@ export const en = {
   "ask.need_basics": "Please add age and sex first. They change what results mean (for example, normal haemoglobin is different for women and men).",
   "err.need_basics": "Please add age and sex first. They change what results mean (for example, normal haemoglobin is different for women and men).",
   "ask.sources": "Answers are checked live against the world's leading medical evidence: PubMed (The Lancet, NEJM, BMJ, JAMA and more), Cochrane reviews, ClinicalTrials.gov, the US National Institutes of Health and the US FDA, with links to WHO guidance. For information only, not a diagnosis.",
+  "ask.translating": "Showing your answer in English…",
 } as const;
