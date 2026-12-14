@@ -1022,6 +1022,24 @@ function renderAnswer() {
   };
 }
 
+/* saved-answer titles shown in the selected language (cached per language in this browser) */
+const TITLE_KEY = "llb_titles_v1";
+function titleCache(l) { try { return (JSON.parse(localStorage.getItem(TITLE_KEY) || "{}")[l]) || {}; } catch (e) { return {}; } }
+function saveTitleCache(l, map) { try { const all = JSON.parse(localStorage.getItem(TITLE_KEY) || "{}"); all[l] = Object.assign(all[l] || {}, map); const k = Object.keys(all[l]); if (k.length > 300) k.slice(0, k.length - 300).forEach((x) => delete all[l][x]); localStorage.setItem(TITLE_KEY, JSON.stringify(all)); } catch (e) {} }
+async function translateTitles(titles, l, done) {
+  const cache = titleCache(l);
+  const need = [...new Set(titles)].filter((x) => x && x !== "—" && !scriptOk(x, l) && !cache[x]).slice(0, 40);
+  if (!need.length || !sample) return;
+  try {
+    const out = await translateJson({ titles: need }, l);
+    const tr = out && Array.isArray(out.titles) && out.titles.length === need.length ? out.titles : null;
+    if (!tr) return;
+    const map = {};
+    need.forEach((o, i) => { if (typeof tr[i] === "string" && tr[i].trim() && scriptOk(tr[i], l)) map[o] = tr[i].trim().slice(0, 200); });
+    saveTitleCache(l, map); done(map);
+  } catch (e) {}
+}
+
 async function renderHistory() {
   app.innerHTML = `<button class="back" id="bk">← ${esc(t("ask.new"))}</button><h1 class="head">${esc(t("pv.history_title"))}</h1>
   <p class="small muted">${esc(storeKind === "account" ? t("pv.history_private") : storeKind === "local" ? t("pv.history_local") : t("pv.history_none"))}</p><div id="hl"><div class="dots"><span></span><span></span><span></span></div></div>`;
@@ -1030,12 +1048,19 @@ async function renderHistory() {
   if (state.view !== "history") return;
   const hl = app.querySelector("#hl");
   if (!items.length) { hl.innerHTML = `<p>${esc(t("pv.history_empty"))}</p>`; return; }
-  hl.innerHTML = `<ul class="hlist">${items.map((x, i) => `<li class="hitem"><button class="hopen" data-o="${i}"><b>${esc(x.title || x.question || "—")}</b><span class="small muted">${esc(new Date(x.updated || x.created).toLocaleString(lang === "en" ? "en-IN" : lang + "-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))} · ${esc(t("ask.age"))} ${esc(x.age)} · ${esc(x.sex ? t("sex." + x.sex) : "")}${(x.turns || []).length ? " · " + esc(t("pv.messages", { n: x.turns.length })) : ""}</span></button><button class="hdel" data-d="${i}">${esc(t("pv.delete"))}</button></li>`).join("")}</ul>`;
+  const forLang = lang, cache = titleCache(forLang);
+  const titleOf = (x) => x.title || x.question || "—";
+  const shown = (x) => (scriptOk(titleOf(x), forLang) ? titleOf(x) : cache[titleOf(x)] || titleOf(x));
+  hl.innerHTML = `<ul class="hlist">${items.map((x, i) => `<li class="hitem"><button class="hopen" data-o="${i}"><b data-ti="${i}">${esc(shown(x))}</b><span class="small muted">${esc(new Date(x.updated || x.created).toLocaleString(lang === "en" ? "en-IN" : lang + "-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }))} · ${esc(t("ask.age"))} ${esc(x.age)} · ${esc(x.sex ? t("sex." + x.sex) : "")}${(x.turns || []).length ? " · " + esc(t("pv.messages", { n: x.turns.length })) : ""}</span></button><button class="hdel" data-d="${i}">${esc(t("pv.delete"))}</button></li>`).join("")}</ul>`;
   hl.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     const x = items[+b.dataset.o];
     Object.assign(state, { answer: x.answer, turns: x.turns || [], sessionId: x.id, created: x.created, asked: x.question, text: x.question || "", age: x.age || "", sex: x.sex || "", pregnant: !!x.pregnant, view: "answer", answerLang: x.answerLang || x.lang || "en", langFail: null });
     render(); window.scrollTo(0, 0);
   }));
+  translateTitles(items.map(titleOf), forLang, (map) => {
+    if (state.view !== "history" || lang !== forLang) return;
+    hl.querySelectorAll("[data-ti]").forEach((el) => { const o = titleOf(items[+el.dataset.ti]); if (map[o]) el.textContent = map[o]; });
+  });
   hl.querySelectorAll("[data-d]").forEach((b) => (b.onclick = async () => {
     if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = t("pv.delete_again"); setTimeout(() => { if (b.isConnected) { b.classList.remove("arm"); b.textContent = t("pv.delete"); } }, 4000); return; }
     const x = items[+b.dataset.d]; await deleteSession(x.id);
